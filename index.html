@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>معز رامي | مشاريعي</title>
+<meta name="description" content="متجر مشاريع معز رامي.">
+<style>
+:root{--bg:#f7f7fb;--surface:#fff;--ink:#12121c;--mut:#6b6b80;--line:#e8e8f0;--ac:#2563eb;--ac2:#38a1ff;--soft:rgba(37,99,235,.09);--sh:0 1px 2px rgba(18,18,28,.04),0 8px 30px rgba(18,18,28,.06)}
+[data-theme=dark]{--bg:#0b0b12;--surface:#14141f;--ink:#f2f2f8;--mut:#9b9bb2;--line:#25253a;--soft:rgba(59,130,246,.18);--sh:0 1px 2px rgba(0,0,0,.3),0 10px 36px rgba(0,0,0,.35)}
+*{box-sizing:border-box;margin:0}
+body{font-family:Tahoma,"Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.7;transition:background .3s,color .3s;overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0 0 auto 0;height:420px;background:radial-gradient(600px 260px at 50% 0,var(--soft),transparent 70%);pointer-events:none}
+.wrap{position:relative;max-width:780px;margin:0 auto;padding:20px}
+nav{display:flex;justify-content:space-between;align-items:center;padding:6px 0}
+.brand{font-weight:800;display:flex;align-items:center;gap:10px}
+.brand i{width:32px;height:32px;border-radius:10px;background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;display:grid;place-items:center;font-style:normal;font-size:.95rem}
+.t{background:var(--surface);border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:6px 14px;font:inherit;font-size:.85rem;cursor:pointer;box-shadow:var(--sh)}
+.hero{text-align:center;padding:64px 0 34px;animation:up .8s both}
+.chip0{display:inline-block;background:var(--soft);color:var(--ac);border-radius:999px;padding:4px 14px;font-size:.85rem;font-weight:700}
+[data-theme=dark] .chip0{color:#8ab8ff}
+h1{font-size:clamp(2.2rem,8vw,3.8rem);line-height:1.2;margin:16px 0 10px;font-weight:900;letter-spacing:-.5px}
+h1 span{background:linear-gradient(100deg,var(--ac),var(--ac2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{color:var(--mut);max-width:460px;margin:0 auto;font-size:1.05rem}
+.filters{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:26px 0 22px}
+.f{border:1px solid var(--line);background:var(--surface);color:var(--mut);border-radius:999px;padding:7px 16px;font:inherit;font-size:.88rem;cursor:pointer;transition:.2s}
+.f:hover{color:var(--ink)}
+.f.on{background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;border-color:transparent;box-shadow:0 8px 20px rgba(37,99,235,.3)}
+.list{display:flex;flex-direction:column;gap:14px;padding-bottom:30px}
+.row{display:flex;gap:18px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:24px;padding:18px;box-shadow:var(--sh);transition:transform .25s,border-color .25s,opacity .3s;animation:up .6s both}
+.row:nth-child(2){animation-delay:.08s}.row:nth-child(3){animation-delay:.16s}.row:nth-child(4){animation-delay:.24s}.row:nth-child(5){animation-delay:.32s}
+.row:hover{transform:translateY(-3px);border-color:var(--ac)}
+.row[hidden]{display:none}
+.logo{flex:none;width:84px;height:84px;border-radius:22px;object-fit:contain;background:#1a0505;box-shadow:0 6px 18px rgba(0,0,0,.15)}
+.logo.r{border-radius:50%;background:#fff;padding:4px;border:1px solid var(--line)}
+.logo.l{background:#fff;border:1px solid var(--line)}
+.body{flex:1;min-width:0}
+.top{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.row h2{font-size:1.25rem}
+.tag{font-size:.75rem;color:var(--ac);background:var(--soft);border-radius:999px;padding:1px 10px;font-weight:700}
+[data-theme=dark] .tag{color:#8ab8ff}
+.row p{color:var(--mut);font-size:.92rem;margin-top:2px}
+.links{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.btn{text-decoration:none;font-size:.85rem;font-weight:700;border-radius:12px;padding:7px 15px;border:1px solid var(--line);color:var(--ink);background:var(--surface);transition:.2s}
+.btn:hover{border-color:var(--ac);color:var(--ac)}
+.btn.p{background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;border-color:transparent}
+.btn.p:hover{color:#fff;box-shadow:0 8px 20px rgba(37,99,235,.35)}
+.note{font-size:.82rem;color:var(--mut);margin-top:10px}
+footer{text-align:center;color:var(--mut);font-size:.88rem;padding:20px 0 40px}
+@keyframes up{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@media(max-width:560px){.row{flex-direction:column;align-items:flex-start;gap:12px}.logo{width:72px;height:72px}.hero{padding-top:40px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+
+body{background:linear-gradient(160deg,#dcecff 0%,#eef5ff 40%,#d6e6ff 100%) fixed}
+[data-theme=dark] body{background:linear-gradient(160deg,#050b1e 0%,#0a1a44 50%,#06122e 100%) fixed}
+body:before{display:none}
+.blob{position:fixed;border-radius:50%;filter:blur(70px);pointer-events:none;z-index:0;animation:drift 16s ease-in-out infinite}
+.bl1{width:420px;height:420px;background:#3b8bff;opacity:.45;top:-100px;right:-80px}
+.bl2{width:360px;height:360px;background:#38d0ff;opacity:.35;top:40%;left:-120px;animation-delay:-5s}
+.bl3{width:340px;height:340px;background:#6a7bff;opacity:.3;bottom:-100px;right:15%;animation-delay:-9s}
+[data-theme=dark] .blob{opacity:.4}
+.wrap{z-index:1}
+.row{background:rgba(255,255,255,.45);backdrop-filter:blur(22px) saturate(160%);-webkit-backdrop-filter:blur(22px) saturate(160%);border:1px solid rgba(255,255,255,.7);box-shadow:0 8px 32px rgba(37,99,235,.14),inset 0 1px 0 rgba(255,255,255,.8);position:relative;overflow:hidden}
+[data-theme=dark] .row{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.14);box-shadow:0 8px 32px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.12)}
+.row:before{content:"";position:absolute;top:0;bottom:0;width:60%;left:-80%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);transform:skewX(-20deg);transition:left .8s}
+.row:hover:before{left:130%}
+.row:hover{transform:translateY(-5px) scale(1.01);box-shadow:0 18px 44px rgba(37,99,235,.25),inset 0 1px 0 rgba(255,255,255,.8)}
+.t,.f{background:rgba(255,255,255,.5);backdrop-filter:blur(14px);border-color:rgba(255,255,255,.7)}
+[data-theme=dark] .t,[data-theme=dark] .f{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.14)}
+.f.on{background:linear-gradient(135deg,var(--ac),var(--ac2))}
+.btn:not(.p){background:rgba(255,255,255,.55);backdrop-filter:blur(10px)}
+[data-theme=dark] .btn:not(.p){background:rgba(255,255,255,.08)}
+.logo{animation:bob 5s ease-in-out infinite}
+.row:nth-child(2) .logo{animation-delay:-1s}.row:nth-child(3) .logo{animation-delay:-2s}.row:nth-child(4) .logo{animation-delay:-3s}.row:nth-child(5) .logo{animation-delay:-4s}
+.btn.p{background-size:200% 100%;animation:sheen 4s ease-in-out infinite}
+.chip0{backdrop-filter:blur(12px)}
+.row{animation:pop .7s cubic-bezier(.2,.8,.2,1) both}
+@keyframes drift{50%{transform:translate(-50px,40px) scale(1.12)}}
+@keyframes bob{50%{transform:translateY(-5px)}}
+@keyframes sheen{50%{background-position:100% 0}}
+@keyframes pop{from{opacity:0;transform:translateY(28px) scale(.96)}to{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div class="blob bl1"></div><div class="blob bl2"></div><div class="blob bl3"></div>
+<div class="wrap">
+<nav><div class="brand"><i>م</i> معز رامي</div><button class="t" id="tg" type="button">فاتح / داكن</button></nav>
+<section class="hero">
+<span class="chip0">متجر مشاريعي</span>
+<h1>مشاريع <span>معز رامي</span></h1>
+<p class="lead">تطبيقات ومواقع وذكاء اصطناعي، كلها من صنعي. ولكل مشروع لوجو ولينكاته.</p>
+</section>
+<div class="filters" id="fl">
+<button class="f on" data-k="all" type="button">الكل</button>
+<button class="f" data-k="app" type="button">تطبيقات</button>
+<button class="f" data-k="web" type="button">مواقع وأنظمة</button>
+<button class="f" data-k="ai" type="button">ذكاء اصطناعي</button>
+</div>
+<main class="list">
+<article class="row" data-k="app"><img class="logo" src="img/wamda.svg" alt="شعار ومضة"><div class="body"><div class="top"><h2>ومضة</h2><span class="tag">تطبيق أندرويد</span></div>
+<p>يفكّرك بمهامك ورسائلك، ويجيب الأخبار، وفيه مساعد ذكي يرد عليك. بثلاث ثيمات وتحديث تلقائي.</p>
+<div class="links"><a class="btn p" href="https://github.com/momo1144-mo/wamda/releases/latest/download/Wamda.apk">تحميل APK</a><a class="btn" href="https://momo1144-mo.github.io/wamda/">صفحة التطبيق</a><a class="btn" href="https://github.com/momo1144-mo/wamda">GitHub</a></div></div></article>
+<article class="row" data-k="app"><img class="logo l" src="img/tasbihat.png" alt="شعار تسبيحات"><div class="body"><div class="top"><h2>تسبيحات</h2><span class="tag">تطبيق أندرويد + موقع</span></div>
+<p>مواقيت الصلاة والقرآن والأذكار، رفيقك اليومي. صدقة جارية.</p>
+<div class="links"><a class="btn p" href="https://www.mediafire.com/file/m7lfaudf4ewtclp/Tasbihat.apk/file">تحميل APK</a><a class="btn" href="https://tasbihat.totalh.net">موقع تسبيحات</a></div></div></article>
+<article class="row" data-k="web"><img class="logo r" src="img/idarit.jpg" alt="شعار إدارة شرق التعليمية"><div class="body"><div class="top"><h2>بوابة تسجيل الموهوبين بإدارة شرق التعليمية</h2><span class="tag">نظام ويب</span></div>
+<div class="note">مشروع خاص، بدون رابط</div></div></article>
+<article class="row" data-k="web"><img class="logo r" src="img/school.jpg" alt="شعار المدرسة"><div class="body"><div class="top"><h2>البوابة الرقمية الشاملة لمدرسة القناة الإعدادية بنين</h2><span class="tag">موقع</span></div>
+<div class="note">مشروع خاص، بدون رابط</div></div></article>
+<article class="row" data-k="ai"><img class="logo" src="img/thoth.svg" alt="شعار تحوت"><div class="body"><div class="top"><h2>تحوت</h2><span class="tag">ذكاء اصطناعي</span></div>
+<p>نموذج ذكاء اصطناعي مصري خالص.</p>
+<div class="note">الرابط قريباً</div></div></article>
+</main>
+<footer>صُنع بواسطة معز رامي ♥</footer>
+</div>
+<script>
+var r=document.documentElement;document.getElementById('tg').onclick=function(){r.dataset.theme=r.dataset.theme==='dark'?'light':'dark'};
+var fs=document.querySelectorAll('.f'),rs=document.querySelectorAll('.row');
+fs.forEach(function(b){b.onclick=function(){fs.forEach(function(x){x.classList.remove('on')});b.classList.add('on');var k=b.dataset.k;rs.forEach(function(x){x.hidden=!(k==='all'||x.dataset.k===k)})}});
+</script>
+</body></html>
