@@ -1,4 +1,4 @@
-const CACHE='thoth-v190';
+const CACHE='thoth-v210';
 const SHELL=['./','./index.html','./update.js','./vendor/firebase-bundle.js','./logo-full.png','./manifest.json','./fonts.css','./bg.jpg','./icon-192.png','./icon-512.png','./icon-180.png'];
 self.addEventListener('install',e=>{e.waitUntil(
   caches.open(CACHE).then(async c=>{
