@@ -13,9 +13,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="fonts.css">
 <style>
 :root{
   --black:#08080a;
@@ -35,7 +33,7 @@
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
 body{
-  font-family:'Cairo',sans-serif;
+  font-family:'Almarai',sans-serif;
   background:var(--black);
   color:var(--white);
   min-height:100dvh;
@@ -60,13 +58,13 @@ body::after{
     linear-gradient(180deg,rgba(8,8,10,.82),rgba(8,8,10,.68) 40%,rgba(8,8,10,.9));
 }
 h1,h2,h3,.gold-title{
-  font-family:'Amiri',serif;
+  font-family:'Changa',sans-serif;
   background:linear-gradient(160deg,#ffffff 20%,#d9d4cb 55%,#ffffff 90%);
   -webkit-background-clip:text;background-clip:text;color:transparent;
   filter:drop-shadow(0 2px 10px rgba(0,0,0,.6));
 }
 .sym{color:var(--gold)} /* gold is for symbols only */
-button{font-family:inherit;cursor:pointer}
+button{font-family:'Changa',sans-serif;cursor:pointer}
 input,textarea,select{font-family:inherit}
 .hidden{display:none!important}
 ::-webkit-scrollbar{width:8px}
@@ -85,8 +83,8 @@ header{
 header .logo{width:44px;height:44px;border-radius:13px;box-shadow:0 0 0 1px var(--line),0 4px 16px rgba(0,0,0,.6);animation:logoGlow 4s ease-in-out infinite}
 @keyframes logoGlow{0%,100%{box-shadow:0 0 0 1px var(--line),0 4px 16px rgba(0,0,0,.6)}50%{box-shadow:0 0 0 1px rgba(206,17,38,.6),0 4px 22px rgba(206,17,38,.35)}}
 header .brand{line-height:1.05}
-header .brand .ar{font-size:24px;font-weight:700}
-header .brand .en{font-size:10px;letter-spacing:5px;color:var(--muted);font-family:'Cairo'}
+header .brand .ar{font-size:26px;font-weight:700;font-family:'Amiri',serif}
+header .brand .en{font-size:10px;letter-spacing:5px;color:var(--muted);font-family:'Almarai'}
 header .spacer{flex:1}
 .header-btn{
   background:var(--glass);border:1px solid var(--line);color:var(--white);
@@ -112,7 +110,7 @@ main{flex:1;position:relative;z-index:1;display:flex;flex-direction:column;width
 .tab-view{flex:1;display:flex;flex-direction:column;min-height:0;padding:14px 0;animation:viewIn .35s ease both}
 @keyframes viewIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 footer{
-  text-align:center;padding:12px;font-size:12.5px;color:var(--muted);
+  text-align:center;padding:4px 0 8px;font-size:12.5px;color:var(--muted);
 }
 footer b{color:var(--white);font-weight:700;text-shadow:0 0 12px rgba(206,17,38,.6)}
 
@@ -128,13 +126,13 @@ footer b{color:var(--white);font-weight:700;text-shadow:0 0 12px rgba(206,17,38,
 @keyframes cardIn{from{opacity:0;transform:translateY(26px) scale(.96)}to{opacity:1;transform:none}}
 .auth-card .inner{padding:22px 22px 0}
 .auth-card .logo-big{width:92px;height:92px;border-radius:24px;margin:6px auto 12px;display:block;box-shadow:0 0 0 1px var(--line),0 10px 34px rgba(206,17,38,.35);animation:floaty 3.5s ease-in-out infinite}
-.auth-card h1{text-align:center;font-size:42px;margin-bottom:2px}
+.auth-card h1{text-align:center;font-size:42px;margin-bottom:2px;font-family:'Amiri',serif}
 .auth-card .sub{text-align:center;color:var(--muted);font-size:13px;margin-bottom:18px;line-height:1.9}
 .auth-tabs{display:flex;background:rgba(0,0,0,.45);border:1px solid var(--line);border-radius:14px;padding:4px;margin-bottom:16px}
 .auth-tabs button{flex:1;border:none;background:none;color:var(--muted);padding:9px;border-radius:10px;font-weight:700;font-size:14px;transition:all .25s}
 .auth-tabs button.active{background:linear-gradient(135deg,var(--red),var(--redd));color:#fff;box-shadow:0 4px 14px rgba(206,17,38,.45)}
 .field{margin-bottom:12px}
-.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px;font-weight:600}
+.field label{display:block;font-size:12.5px;color:var(--muted);margin-bottom:5px;font-weight:600;font-family:'Changa',sans-serif}
 .field input,.field textarea,.field select{
   width:100%;background:rgba(0,0,0,.5);border:1px solid var(--line);
   border-radius:13px;padding:12px 14px;color:var(--white);font-size:15px;outline:none;
@@ -161,7 +159,7 @@ footer b{color:var(--white);font-weight:700;text-shadow:0 0 12px rgba(206,17,38,
   border:1px solid #fff;box-shadow:0 8px 24px rgba(0,0,0,.4);
   border-top:4px solid var(--red);
 }
-.otp-card .code{font-size:32px;font-weight:900;letter-spacing:10px;font-family:'Cairo';color:var(--red)}
+.otp-card .code{font-size:32px;font-weight:900;letter-spacing:10px;font-family:'Almarai';color:var(--red)}
 .otp-card .note{font-size:11px;margin-top:5px;color:#55504a}
 .err{color:var(--danger);font-size:13px;min-height:18px;margin:4px 0}
 .ok{color:#7ee2a0;font-size:13px;min-height:18px;margin:4px 0}
@@ -211,15 +209,25 @@ footer b{color:var(--white);font-weight:700;text-shadow:0 0 12px rgba(206,17,38,
 .horus .dots span{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--red2);margin-inline-start:4px;animation:blink 1s infinite}
 .horus .dots span:nth-child(2){animation-delay:.2s}.horus .dots span:nth-child(3){animation-delay:.4s}
 @keyframes blink{0%,100%{opacity:.2;transform:translateY(0)}50%{opacity:1;transform:translateY(-3px)}}
-.chat-input{display:flex;gap:9px;padding-top:10px}
-.chat-input textarea{
-  flex:1;resize:none;max-height:110px;min-height:50px;
-  background:rgba(0,0,0,.55);border:1px solid var(--line);border-radius:18px;
-  padding:13px 15px;color:var(--white);font-size:15px;outline:none;transition:border .2s,box-shadow .2s;
+.composer{
+  display:flex;align-items:flex-end;gap:8px;margin-top:8px;margin-bottom:0;
+  background:rgba(0,0,0,.55);border:1.5px solid var(--line);border-radius:28px;
+  padding:7px 7px 7px 16px;
+  backdrop-filter:blur(12px);
+  box-shadow:0 10px 26px rgba(0,0,0,.45);
+  transition:border .2s,box-shadow .2s;
 }
-.chat-input textarea:focus{border-color:var(--red);box-shadow:0 0 0 3px rgba(206,17,38,.2)}
+.composer:focus-within{border-color:var(--red);box-shadow:0 0 0 3px rgba(206,17,38,.22),0 10px 26px rgba(0,0,0,.45)}
+.composer textarea{
+  flex:1;resize:none;max-height:110px;min-height:36px;
+  background:transparent;border:none;
+  padding:8px 2px;color:var(--white);font-size:15px;outline:none;
+  scrollbar-width:none;
+}
+.composer textarea::-webkit-scrollbar{display:none}
 .send-btn{
-  width:50px;height:50px;border:none;border-radius:16px;align-self:flex-end;
+  width:44px;height:44px;border:none;border-radius:50%;flex-shrink:0;
+  display:grid;place-items:center;
   background:linear-gradient(135deg,var(--red2),var(--redd));color:#fff;
   font-size:20px;box-shadow:0 6px 18px rgba(206,17,38,.45);
   transition:transform .15s;
@@ -274,7 +282,7 @@ input[type=range]{width:100%;accent-color:var(--red)}
 .welcome{text-align:center;padding:30px 10px}
 .welcome .logo-big{width:110px;height:110px;border-radius:30px;margin:0 auto 14px;display:block;box-shadow:0 0 0 1px var(--line),0 14px 44px rgba(206,17,38,.4);animation:floaty 3.5s ease-in-out infinite}
 @keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
-.welcome h1{font-size:46px}
+.welcome h1{font-size:48px;font-family:'Amiri',serif}
 .welcome p{color:var(--muted);margin-top:8px;font-size:14px;line-height:2}
 .sugg{display:flex;flex-wrap:wrap;gap:9px;justify-content:center;margin-top:18px}
 .sugg button{
@@ -495,11 +503,10 @@ const SYS='انت "تحوت"، مساعد ذكي بيتكلم بالعامية �
 async function buildChat(){
   const v=$('#view-chat');
   v.innerHTML=`<div class="chat-scroll" id="chatScroll"></div>
-    <div class="chat-input">
+    <div class="composer">
       <textarea id="chatIn" rows="1" placeholder="اكتب لتحوت… (أو قول: ارسم بقرة فرعونية 😄)"></textarea>
-      <button class="send-btn" id="chatSend">➤</button>
-    </div>
-    <div class="hint">جرّب: «ارسم تمثال دهبي» • «لخصلي درس الحضارة المصرية» • «احكيلي نكتة»</div>`;
+      <button class="send-btn" id="chatSend" aria-label="إرسال"><svg viewBox="0 0 24 24" width="21" height="21" style="transform:scaleX(-1)" fill="none"><path d="M3.4 20.4l17.4-7.5c.8-.35.8-1.45 0-1.8L3.4 3.6c-.66-.29-1.39.2-1.39.91L2 9.12c0 .5.37.93.87.99L17 12 2.87 13.88c-.5.07-.87.5-.87 1l.01 4.61c0 .72.73 1.2 1.39.91z" fill="#fff"/></svg></button>
+    </div>`;
   $('#chatSend').onclick=sendChat;
   $('#chatIn').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendChat()}});
   // load or create session
