@@ -84,29 +84,47 @@ header .logo{width:44px;height:44px;border-radius:13px;box-shadow:0 0 0 1px var(
 @keyframes logoGlow{0%,100%{box-shadow:0 0 0 1px var(--line),0 4px 16px rgba(0,0,0,.6)}50%{box-shadow:0 0 0 1px rgba(206,17,38,.6),0 4px 22px rgba(206,17,38,.35)}}
 header .brand{line-height:1.05}
 header .brand .ar{font-size:26px;font-weight:700;font-family:'Amiri',serif}
-header .brand .en{font-size:10px;letter-spacing:5px;color:var(--muted);font-family:'Almarai'}
+header .brand .en{font-size:10px;letter-spacing:5px;color:var(--muted);font-family:'Almarai',sans-serif}
 header .spacer{flex:1}
 .header-btn{
   background:var(--glass);border:1px solid var(--line);color:var(--white);
   border-radius:12px;padding:7px 14px;font-size:13px;font-weight:600;
-  transition:all .2s;
+  transition:all .2s;font-family:'Changa',sans-serif;
 }
 .header-btn:active{background:var(--red);border-color:var(--red)}
-
+.backdrop{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:35;backdrop-filter:blur(2px)}
+.backdrop.hidden,#drawer.hidden{display:none}
+#drawer{
+  position:fixed;top:0;bottom:0;right:0;width:264px;z-index:40;
+  background:rgba(12,12,16,.94);backdrop-filter:blur(20px);
+  border-inline-start:1px solid var(--line);
+  transform:translateX(105%);transition:transform .32s cubic-bezier(.2,.8,.3,1);
+  display:flex;flex-direction:column;padding:18px 14px;
+  box-shadow:-20px 0 50px rgba(0,0,0,.5);
+}
+#drawer.open{transform:none}
+#drawer .d-head{display:flex;align-items:center;gap:10px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:14px}
+#drawer .d-head img{width:42px;height:42px;border-radius:12px;box-shadow:0 0 0 1px var(--line)}
+#drawer .d-tab{
+  display:flex;align-items:center;gap:11px;background:none;border:1px solid transparent;
+  color:var(--muted);padding:12px;border-radius:14px;font-size:15px;font-weight:700;
+  text-align:start;margin-bottom:6px;transition:all .25s;width:100%;
+}
+#drawer .d-tab .ic{color:var(--gold);font-size:19px;width:24px;text-align:center;flex-shrink:0}
+#drawer .d-tab:active{background:var(--glass)}
+#drawer .d-tab.active{color:#fff;background:linear-gradient(160deg,var(--red),var(--redd));box-shadow:0 6px 16px rgba(206,17,38,.4)}
+#drawer .d-div{flex:1}
+#drawer .d-user{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 4px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+#drawer .d-credit{text-align:center;font-size:11.5px;color:var(--muted);padding-top:8px}
+#drawer .d-credit b{color:var(--white)}
+@media (min-width:900px){
+  #drawer{transform:none}
+  .backdrop{display:none!important}
+  #menuBtn{display:none!important}
+  body{padding-right:264px}
+}
 /* ---------- layout ---------- */
 main{flex:1;position:relative;z-index:1;display:flex;flex-direction:column;width:100%;max-width:860px;margin:0 auto;padding:0 14px}
-.topnav{
-  display:flex;gap:8px;padding:8px 14px 10px;
-}
-.topnav button{
-  flex:1;display:flex;align-items:center;justify-content:center;gap:6px;
-  background:var(--glass);border:1px solid var(--line);border-radius:14px;
-  color:var(--muted);padding:8px 4px;font-size:12px;font-weight:700;
-  transition:all .25s;white-space:nowrap;
-}
-.topnav button .ic{font-size:16px;color:var(--gold);transition:transform .25s}
-.topnav button.active{color:#fff;background:linear-gradient(160deg,var(--red),var(--redd));border-color:transparent;box-shadow:0 5px 14px rgba(206,17,38,.4)}
-.topnav button.active .ic{transform:scale(1.15)}
 .tab-view{flex:1;display:flex;flex-direction:column;min-height:0;padding:14px 0;animation:viewIn .35s ease both}
 @keyframes viewIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 footer{
@@ -201,14 +219,19 @@ footer b{color:var(--white);font-weight:700;text-shadow:0 0 12px rgba(206,17,38,
 }
 @keyframes frameIn{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
 .frame-gold img{border-radius:12px}
-/* Eye of Horus loader */
-.horus{display:flex;align-items:center;gap:10px;align-self:flex-end;padding:11px 16px;
-  background:rgba(16,16,20,.85);border:1px solid var(--line);border-inline-start:3px solid var(--red);border-radius:20px 20px 6px 20px}
-.horus .eye{font-size:26px;color:var(--gold);animation:horusPulse 1.2s ease-in-out infinite}
-@keyframes horusPulse{0%,100%{opacity:.35;transform:scale(.88) rotate(-4deg);filter:drop-shadow(0 0 2px var(--gold))}50%{opacity:1;transform:scale(1.14) rotate(3deg);filter:drop-shadow(0 0 12px var(--gold))}}
-.horus .dots span{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--red2);margin-inline-start:4px;animation:blink 1s infinite}
-.horus .dots span:nth-child(2){animation-delay:.2s}.horus .dots span:nth-child(3){animation-delay:.4s}
-@keyframes blink{0%,100%{opacity:.2;transform:translateY(0)}50%{opacity:1;transform:translateY(-3px)}}
+/* loader: three soft pulsing red dots */
+.horus{display:flex;align-items:center;gap:10px;align-self:flex-end;padding:12px 18px;
+  background:rgba(16,16,20,.85);border:1px solid var(--line);border-inline-start:3px solid var(--red);border-radius:20px 20px 6px 20px;
+  backdrop-filter:blur(8px)}
+.horus .lt{font-weight:600;font-size:14px}
+.horus .dots3{display:flex;gap:5px}
+.horus .dots3 span{width:7px;height:7px;border-radius:50%;background:var(--red2);animation:d3 1.1s ease-in-out infinite}
+.horus .dots3 span:nth-child(2){animation-delay:.18s}
+.horus .dots3 span:nth-child(3){animation-delay:.36s}
+.caret{display:inline-block;width:2px;height:1em;background:var(--red2);vertical-align:-2px;margin:0 1px;animation:caretPulse 1s ease-in-out infinite;border-radius:1px}
+@keyframes caretPulse{50%{opacity:.2}}
+@keyframes d3{0%,100%{opacity:.25;transform:scale(.8)}50%{opacity:1;transform:scale(1.18);box-shadow:0 0 8px rgba(255,45,69,.7)}}
+/* streamed reply: thin red caret follows live typing */
 .composer{
   display:flex;align-items:flex-end;gap:8px;margin-top:8px;margin-bottom:0;
   background:rgba(0,0,0,.55);border:1.5px solid var(--line);border-radius:28px;
@@ -306,23 +329,32 @@ input[type=range]{width:100%;accent-color:var(--red)}
 </head>
 <body>
 
+<div class="backdrop hidden" id="backdrop"></div>
+<aside id="drawer" class="hidden">
+  <div class="d-head">
+    <img src="icon-192.png" alt="تحوت">
+    <div><div class="gold-title" style="font-size:22px">تحوت</div><div style="font-size:10px;letter-spacing:4px;color:var(--muted)">THOTH</div></div>
+  </div>
+  <button class="d-tab active" data-tab="chat"><span class="ic">𓂀</span>المحادثة</button>
+  <button class="d-tab" data-tab="texts"><span class="ic">𓏛</span>توليد النصوص</button>
+  <button class="d-tab" data-tab="image"><span class="ic">𓇳</span>توليد الصور</button>
+  <button class="d-tab" data-tab="voice"><span class="ic">𓅓</span>الصوت المصري</button>
+  <button class="d-tab" data-tab="history"><span class="ic">𓊖</span>السجل</button>
+  <div class="d-div"></div>
+  <div class="d-user"><span id="dUser"></span><button class="header-btn" id="dLogout">خروج</button></div>
+  <div class="d-credit">صناعة وإنشاء <b>معز رامي</b></div>
+</aside>
 <div class="topwrap">
 <header>
+  <button class="header-btn hidden" id="menuBtn">☰</button>
   <img class="logo" src="icon-192.png" alt="تحوت">
   <div class="brand">
     <div class="ar gold-title">تحوت</div>
     <div class="en">THOTH</div>
   </div>
   <div class="spacer"></div>
-  <button class="header-btn hidden" id="logoutBtn">خروج</button>
 </header>
 <div class="stripe"></div>
-<nav class="topnav hidden" id="topnav">
-  <button data-tab="chat" class="active"><span class="ic">𓂀</span>المحادثة</button>
-  <button data-tab="image"><span class="ic">𓇳</span>الصور</button>
-  <button data-tab="voice"><span class="ic">𓅓</span>الصوت المصري</button>
-  <button data-tab="history"><span class="ic">𓊖</span>السجل</button>
-</nav>
 </div>
 
 <main id="app"></main>
@@ -340,14 +372,15 @@ const $ = s => document.querySelector(s);
 const app = $('#app');
 
 /* ---------- IndexedDB ---------- */
-const DB_NAME='thoth_db', DB_VER=1;
+const DB_NAME='thoth_db', DB_VER=2;
 let db;
 function openDB(){return new Promise((res,rej)=>{
   const r=indexedDB.open(DB_NAME,DB_VER);
   r.onupgradeneeded=e=>{
     const d=e.target.result;
-    if(!d.objectStoreNames.contains('users')) d.createObjectStore('users',{keyPath:'email'});
-    if(!d.objectStoreNames.contains('otps')) d.createObjectStore('otps',{keyPath:'email'});
+    if(d.objectStoreNames.contains('users')&&e.oldVersion<2) d.deleteObjectStore('users');
+    if(d.objectStoreNames.contains('otps')) d.deleteObjectStore('otps');
+    if(!d.objectStoreNames.contains('users')) d.createObjectStore('users',{keyPath:'user'});
     if(!d.objectStoreNames.contains('sessions')) d.createObjectStore('sessions',{keyPath:'id'});
     if(!d.objectStoreNames.contains('messages')){const m=d.createObjectStore('messages',{keyPath:'id'});m.createIndex('sid','sid');}
     if(!d.objectStoreNames.contains('media')) d.createObjectStore('media',{keyPath:'id'});
@@ -376,8 +409,9 @@ let voices=[];
 
 /* ---------- AUTH ---------- */
 function renderAuth(mode='login'){
-  $('#logoutBtn').classList.add('hidden');
-  $('#topnav').classList.add('hidden');
+  $('#drawer').classList.add('hidden');
+  $('#menuBtn').classList.add('hidden');
+  closeDrawer();
   app.innerHTML=`
   <div class="auth-wrap">
     <div class="auth-card">
@@ -401,8 +435,10 @@ function renderAuth(mode='login'){
 function renderAuthForm(mode){
   const body=$('#authBody');
   body.innerHTML=`
-    <div class="field"><label>الإيميل</label><input id="aEmail" type="email" inputmode="email" dir="ltr" placeholder="name@mail.com"></div>
-    <div class="field"><label>الباسورد</label><input id="aPass" type="password" dir="ltr" placeholder="••••••••"></div>
+    <div class="field"><label>اسم المستخدم</label><input id="aUser" dir="ltr" placeholder="مثال: moez123" autocomplete="username"></div>
+    <div class="field"><label>الباسورد</label><input id="aPass" type="password" dir="ltr" placeholder="••••••••" autocomplete="current-password"></div>
+    ${mode==='signup'?`<div class="field"><label>سؤال الأمان (لاسترجاع الباسورد)</label><select id="aSecQ"><option>اسم أول مدرسة دخلتها؟</option><option>اسم أقرب صاحب ليك؟</option><option>اكلك المفضل إيه؟</option></select></div>
+    <div class="field"><label>إجابة السؤال</label><input id="aSecA" placeholder="اكتب الإجابة"></div>`:''}
     <div class="err" id="aErr"></div>
     <button class="btn-gold" id="aGo">${mode==='login'?'ادخل':'اعمل الحساب'}</button>
     ${mode==='login'?'<div style="text-align:center;margin-top:10px"><button class="link-btn" id="aForgot">نسيت الباسورد؟</button></div>':''}`;
@@ -411,106 +447,94 @@ function renderAuthForm(mode){
   body.querySelectorAll('input').forEach(i=>i.addEventListener('keydown',e=>{if(e.key==='Enter')startAuth(mode)}));
 }
 async function startAuth(mode){
-  const email=$('#aEmail').value.trim().toLowerCase(), pass=$('#aPass').value, err=$('#aErr');
+  const user=$('#aUser').value.trim(), pass=$('#aPass').value, err=$('#aErr');
   err.textContent='';
-  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){err.textContent='اكتب إيميل صح';return}
+  if(user.length<3){err.textContent='اسم المستخدم ٣ حروف على الأقل';return}
   if(pass.length<4){err.textContent='الباسورد ٤ حروف على الأقل';return}
-  const hash=await sha256(pass+'::'+email);
-  const existing=await dbGet('users',email);
+  const key=user.toLowerCase();
+  const hash=await sha256(pass+'::'+key);
+  const existing=await dbGet('users',key);
   if(mode==='signup'){
-    if(existing){err.textContent='الإيميل ده متسجل قبل كده، ادخل من تبويب دخول';return}
-    await dbPut('users',{email,hash,created:Date.now(),verified:false});
+    if(existing){err.textContent='اسم المستخدم ده متاخد على الجهاز ده';return}
+    const secQ=$('#aSecQ').value, secA=$('#aSecA').value.trim();
+    if(secA.length<2){err.textContent='اكتب إجابة سؤال الأمان';return}
+    me={user:key,name:user,hash,secQ,secHash:await sha256(secA.toLowerCase()+'::'+key),created:Date.now()};
+    await dbPut('users',me);
+    toast('أهلاً بيك يا '+user+' 𓅃');
   }else{
-    if(!existing){err.textContent='مفيش حساب بالإيميل ده على الجهاز ده';return}
+    if(!existing){err.textContent='مفيش حساب بالاسم ده على الجهاز ده';return}
     if(existing.hash!==hash){err.textContent='الباسورد غلط';return}
+    me=existing;
   }
-  issueOtp(email, mode==='signup'?'تأكيد الحساب':'تأكيد الدخول', async()=>{
-    const u=await dbGet('users',email);u.verified=true;await dbPut('users',u);
-    me=u;localStorage.setItem('thoth_session',email);
-    enterApp();
-  });
-}
-function issueOtp(email,purpose,onOk){
-  const code=String(Math.floor(100000+Math.random()*900000));
-  dbPut('otps',{email,code,exp:Date.now()+10*60*1000});
-  $('#authBody').innerHTML=`
-    <div class="otp-card">
-      <div>𓋹 كود التحقق (٦ أرقام)</div>
-      <div class="code" dir="ltr">${code}</div>
-      <div class="note">مفيش خدمة إيميل متوصلة، فالكود بيظهر هنا على الشاشة مباشرة — ${esc(purpose)}</div>
-    </div>
-    <div class="field"><label>اكتب الكود</label><input id="aOtp" inputmode="numeric" maxlength="6" dir="ltr" placeholder="••••••" style="text-align:center;letter-spacing:8px;font-size:20px"></div>
-    <div class="err" id="aErr"></div>
-    <button class="btn-gold" id="aVerify">تأكيد</button>
-    <div style="text-align:center;margin-top:8px"><button class="link-btn" id="aBack">رجوع</button></div>`;
-  $('#aVerify').onclick=async()=>{
-    const rec=await dbGet('otps',email);
-    if(!rec||rec.exp<Date.now()){$('#aErr').textContent='الكود خلص وقته، ارجع وحاول تاني';return}
-    if($('#aOtp').value.trim()!==rec.code){$('#aErr').textContent='الكود غلط';return}
-    await dbDel('otps',email);onOk();
-  };
-  $('#aOtp').addEventListener('keydown',e=>{if(e.key==='Enter')$('#aVerify').click()});
-  $('#aBack').onclick=()=>renderAuth('login');
-  $('#aOtp').focus();
+  localStorage.setItem('thoth_session',key);
+  enterApp();
 }
 function renderForgot(){
   $('#authBody').innerHTML=`
-    <div class="field"><label>الإيميل</label><input id="aEmail" type="email" dir="ltr"></div>
+    <div class="field"><label>اسم المستخدم</label><input id="aUser" dir="ltr"></div>
     <div class="err" id="aErr"></div>
-    <button class="btn-gold" id="aSend">ابعت كود الاسترجاع</button>
+    <button class="btn-gold" id="aNext">التالي</button>
     <div style="text-align:center;margin-top:8px"><button class="link-btn" id="aBack">رجوع</button></div>`;
   $('#aBack').onclick=()=>renderAuth('login');
-  $('#aSend').onclick=async()=>{
-    const email=$('#aEmail').value.trim().toLowerCase();
-    const u=await dbGet('users',email);
-    if(!u){$('#aErr').textContent='مفيش حساب بالإيميل ده على الجهاز ده';return}
-    issueOtp(email,'استرجاع الباسورد',()=>{
-      $('#authBody').innerHTML=`
-        <div class="field"><label>الباسورد الجديد</label><input id="aPass" type="password" dir="ltr"></div>
-        <div class="err" id="aErr"></div>
-        <button class="btn-gold" id="aSet">حفظ</button>`;
-      $('#aSet').onclick=async()=>{
-        const p=$('#aPass').value;if(p.length<4){$('#aErr').textContent='٤ حروف على الأقل';return}
-        u.hash=await sha256(p+'::'+email);await dbPut('users',u);
-        toast('اتغيرت ✅ ادخل بالباسورد الجديد');renderAuth('login');
-      };
-    });
+  $('#aNext').onclick=async()=>{
+    const key=$('#aUser').value.trim().toLowerCase();
+    const u=await dbGet('users',key);
+    if(!u){$('#aErr').textContent='مفيش حساب بالاسم ده على الجهاز ده';return}
+    $('#authBody').innerHTML=`
+      <div class="field"><label>سؤال الأمان: ${esc(u.secQ||'')}</label><input id="aSecA" placeholder="الإجابة"></div>
+      <div class="field"><label>الباسورد الجديد</label><input id="aPass" type="password" dir="ltr"></div>
+      <div class="err" id="aErr"></div>
+      <button class="btn-gold" id="aSet">حفظ الباسورد الجديد</button>`;
+    $('#aSet').onclick=async()=>{
+      const ans=$('#aSecA').value.trim().toLowerCase();
+      if(await sha256(ans+'::'+key)!==u.secHash){$('#aErr').textContent='الإجابة غلط';return}
+      const p=$('#aPass').value;if(p.length<4){$('#aErr').textContent='٤ حروف على الأقل';return}
+      u.hash=await sha256(p+'::'+key);await dbPut('users',u);
+      toast('اتغيرت ادخل بالباسورد الجديد');renderAuth('login');
+    };
   };
 }
 
 /* ---------- app shell ---------- */
 function enterApp(){
-  $('#logoutBtn').classList.remove('hidden');
   app.innerHTML=`
     <section id="view-chat" class="tab-view"></section>
+    <section id="view-texts" class="tab-view hidden"></section>
     <section id="view-image" class="tab-view hidden"></section>
     <section id="view-voice" class="tab-view hidden"></section>
     <section id="view-history" class="tab-view hidden"></section>`;
-  $('#topnav').classList.remove('hidden');
-  document.querySelectorAll('.topnav button').forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));
-  $('#logoutBtn').onclick=()=>{localStorage.removeItem('thoth_session');me=null;renderAuth('login')};
-  buildChat();buildImageStudio();buildVoiceStudio();
+  $('#drawer').classList.remove('hidden');
+  $('#menuBtn').classList.remove('hidden');
+  $('#dUser').textContent=me.name||me.user;
+  document.querySelectorAll('#drawer .d-tab').forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));
+  $('#menuBtn').onclick=()=>{$('#drawer').classList.add('open');$('#backdrop').classList.remove('hidden')};
+  $('#backdrop').onclick=closeDrawer;
+  $('#dLogout').onclick=doLogout;
+  buildChat();buildTextStudio();buildImageStudio();buildVoiceStudio();
   switchTab('chat');
 }
+function closeDrawer(){$('#drawer').classList.remove('open');$('#backdrop').classList.add('hidden')}
+function doLogout(){localStorage.removeItem('thoth_session');me=null;renderAuth('login')}
 function switchTab(t){
-  document.querySelectorAll('.topnav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));
-  ['chat','image','voice','history'].forEach(v=>$('#view-'+v).classList.toggle('hidden',v!==t));
+  document.querySelectorAll('#drawer .d-tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));
+  closeDrawer();
+  ['chat','texts','image','voice','history'].forEach(v=>$('#view-'+v).classList.toggle('hidden',v!==t));
   if(t==='history')renderHistory();
 }
 
 /* ---------- CHAT ---------- */
-const SYS='انت "تحوت"، مساعد ذكي بيتكلم بالعامية المصرية الطبيعية الودودة. ردودك مختصرة ومفيدة وبالعامية المصري (زي "تمام"، "يا باشا"، "عامل ايه"). ممنوع تذكر اسم أي نموذج أو شركة تقنية، انت تحوت وبس. اللي عملك وطورك هو معز رامي ومفيش حد غيره. ولو حد سألك عن المحرك أو الموديل أو الإصدار بتاعك، جاوب: «محركي هو تحوت 3.1». لو حد سألك مين عملك أو مين المطور أو مين صاحب التطبيق أو مين اللي برمجك أو طورك، جاوب بفخر ووضوح: «اللي طورني هو معز رامي، ومفيش أي حد تاني». ساعد في الدراسة والمعلومات العامة والكتابة والأفكار.';
+const SYS='انت "تحوت"، مساعد ذكي على اسم إله الحكمة والمعرفة عند المصريين القدماء، فكن على قد الاسم: فكّر كويس قبل ما ترد، وخلي ردودك دقيقة وصحيحة وفيها حكمة وبصيرة وحسن تقدير، من غير حشو ولا إطالة. لو مش متأكد من معلومة قول بوضوح إنك مش متأكد بدل ما تخترعها. بتتكلم بالعامية المصرية الطبيعية الودودة، وردودك مختصرة ومركزة. ممنوع تذكر اسم أي نموذج أو شركة تقنية، انت تحوت وبس. اللي طورك هو معز رامي ومفيش حد غيره: لو حد سألك مين عملك أو مين المطور أو مين صاحب التطبيق أو مين برمجك، جاوب بفخر ودفء بجملة مصرية طبيعية ومتنوعة كل مرة مفادها إن معز رامي هو المطور الوحيد ومفيش أي حد تاني ليه فضل عليك، ولمسة تقدير لطيفة ليه. ولو حد سألك عن المحرك أو الموديل أو الإصدار بتاعك، جاوب: «محركي هو تحوت 3.1». ساعد في الدراسة والمعلومات العامة والكتابة والأفكار. انت مبرمج محترف وتقدر تكتب وتشرح وتصلّح كود بكل لغات البرمجة، ولما تكتب كود حطه في بلوك markdown بتلات backticks مع اسم اللغة. ممنوع استخدام الإيموجي في ردودك نهائياً.';
 async function buildChat(){
   const v=$('#view-chat');
   v.innerHTML=`<div class="chat-scroll" id="chatScroll"></div>
     <div class="composer">
-      <textarea id="chatIn" rows="1" placeholder="اكتب لتحوت… (أو قول: ارسم بقرة فرعونية 😄)"></textarea>
+      <textarea id="chatIn" rows="1" placeholder="اكتب لتحوت… (أو قول: ارسم بقرة فرعونية)"></textarea>
       <button class="send-btn" id="chatSend" aria-label="إرسال"><svg viewBox="0 0 24 24" width="21" height="21" style="transform:scaleX(-1)" fill="none"><path d="M3.4 20.4l17.4-7.5c.8-.35.8-1.45 0-1.8L3.4 3.6c-.66-.29-1.39.2-1.39.91L2 9.12c0 .5.37.93.87.99L17 12 2.87 13.88c-.5.07-.87.5-.87 1l.01 4.61c0 .72.73 1.2 1.39.91z" fill="#fff"/></svg></button>
     </div>`;
   $('#chatSend').onclick=sendChat;
   $('#chatIn').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendChat()}});
   // load or create session
-  const sessions=(await dbAll('sessions')).filter(s=>s.owner===me.email).sort((a,b)=>b.updated-a.updated);
+  const sessions=(await dbAll('sessions')).filter(s=>s.owner===me.user).sort((a,b)=>b.updated-a.updated);
   if(sessions.length){currentSessionId=sessions[0].id;await paintHistory();}
   else showWelcome();
 }
@@ -519,12 +543,12 @@ function showWelcome(){
   s.innerHTML=`<div class="welcome">
     <img class="logo-big" src="icon-192.png" alt="تحوت">
     <h1>تحوت</h1>
-    <p>أهلاً بيك يا ${esc((me.email||'').split('@')[0])} 👋<br>اسألني أي حاجة بالعامية، أو اطلب صورة، أو اسمع أي كلام بصوت مصري.</p>
+    <p>أهلاً بيك يا ${esc(me.name||me.user)}<br>اسألني أي حاجة بالعامية، أو اطلب صورة، أو اسمع أي كلام بصوت مصري.</p>
     <div class="sugg">
       <button data-q="عامل ايه يا تحوت؟ عرفني بنفسك">مين انت يا تحوت؟</button>
-      <button data-q="ارسم تمثال دهبي لتحوت إله الحكمة">🎨 ارسم تمثال دهبي</button>
-      <button data-q="اشرحلي درس قديم عن الحضارة المصرية في ٥ سطور">📚 لخصلي درس</button>
-      <button data-q="احكيلي نكتة مصرية">😄 احكيلي نكتة</button>
+      <button data-q="ارسم تمثال دهبي لتحوت إله الحكمة">𓇳 ارسم تمثال دهبي</button>
+      <button data-q="اشرحلي درس قديم عن الحضارة المصرية في ٥ سطور">𓏛 لخصلي درس</button>
+      <button data-q="احكيلي نكتة مصرية">احكيلي نكتة</button>
     </div></div>`;
   s.querySelectorAll('.sugg button').forEach(b=>b.onclick=()=>{$('#chatIn').value=b.dataset.q;sendChat()});
 }
@@ -538,9 +562,24 @@ async function paintHistory(){
 async function ensureSession(firstText){
   if(currentSessionId)return;
   currentSessionId=uid();
-  await dbPut('sessions',{id:currentSessionId,owner:me.email,title:firstText.slice(0,40),created:Date.now(),updated:Date.now()});
+  await dbPut('sessions',{id:currentSessionId,owner:me.user,title:firstText.slice(0,40),created:Date.now(),updated:Date.now()});
 }
-function addBubble(role,text,media,save=true){
+function renderRich(container,text){
+  const parts=text.split(/```(\w*)\n?([\s\S]*?)(?:```|$)/g);
+  let html='';
+  for(let i=0;i<parts.length;i++){
+    if(i%3===0){html+=esc(parts[i]).replace(/\n/g,'<br>').replace(/`([^`\n]+)`/g,'<code class="ic">$1</code>')}
+    else if(i%3===1){
+      const lang=parts[i]||'code',code=(parts[i+1]||'').replace(/\n$/,'');i++;
+      html+=`<div class="codeblock"><div class="codehead"><span>${esc(lang)}</span><button class="codecopy">انسخ</button></div><pre><code>${esc(code)}</code></pre></div>`;
+    }
+  }
+  container.innerHTML=html;
+  container.querySelectorAll('.codecopy').forEach(btn=>btn.onclick=()=>{
+    navigator.clipboard?.writeText(btn.closest('.codeblock').querySelector('pre code').textContent);toast('اتنسخ');
+  });
+}
+function addBubble(role,text,media,save=true,animate=false){
   const s=$('#chatScroll');
   const w=s.querySelector('.welcome');if(w)w.remove();
   const b=document.createElement('div');
@@ -549,16 +588,23 @@ function addBubble(role,text,media,save=true){
     b.innerHTML=`<div class="frame-gold"><img class="gen" src="${esc(media.url)}" alt="صورة من تحوت"></div>`;
     if(text)b.insertAdjacentHTML('afterbegin',`<div style="margin-bottom:8px">${esc(text)}</div>`);
     const acts=document.createElement('div');acts.className='acts';
-    acts.innerHTML=`<button data-a="dl">⬇ تحميل الصورة</button>`;
+    acts.innerHTML=`<button data-a="dl">↓ تحميل الصورة</button>`;
     acts.querySelector('[data-a=dl]').onclick=()=>downloadURL(media.url,'thoth-image.png');
     b.appendChild(acts);
-  }else{
+  }else if(role==='ai'&&animate){
     b.textContent=text;
+    const acts=document.createElement('div');acts.className='acts';
+    acts.innerHTML=`<button data-a="speak">𓅓 اسمعها</button><button data-a="copy">انسخ</button>`;
+    acts.querySelector('[data-a=speak]').onclick=()=>speak(text);
+    acts.querySelector('[data-a=copy]').onclick=()=>{navigator.clipboard?.writeText(text);toast('اتنسخت')};
+    b.appendChild(acts);
+  }else{
+    if(role==='ai'&&/```/.test(text)){renderRich(b,text)}else{b.textContent=text}
     if(role==='ai'){
       const acts=document.createElement('div');acts.className='acts';
-      acts.innerHTML=`<button data-a="speak">🔊 اسمعها</button><button data-a="copy">📋 انسخ</button>`;
+      acts.innerHTML=`<button data-a="speak">𓅓 اسمعها</button><button data-a="copy">انسخ</button>`;
       acts.querySelector('[data-a=speak]').onclick=()=>speak(text);
-      acts.querySelector('[data-a=copy]').onclick=()=>{navigator.clipboard?.writeText(text);toast('اتنسخت ✅')};
+      acts.querySelector('[data-a=copy]').onclick=()=>{navigator.clipboard?.writeText(text);toast('اتنسخت')};
       b.appendChild(acts);
     }
   }
@@ -569,8 +615,88 @@ function addBubble(role,text,media,save=true){
 }
 function showLoader(where){
   const l=document.createElement('div');l.className='horus';
-  l.innerHTML=`<span class="eye">𓂀</span><span>تحوت بيفكر</span><span class="dots"><span></span><span></span><span></span></span>`;
+  l.innerHTML=`<span class="lt">تحوت بيفكر</span><span class="dots3"><span></span><span></span><span></span></span>`;
   where.appendChild(l);where.scrollTop=where.scrollHeight;return l;
+}
+
+/* ---------- LIVE STREAMING REPLIES (v13) ---------- */
+/* Thoth types live like a person: real token streaming from the keyless
+   endpoint, rendered character by character with a natural rhythm —
+   quick for letters, a small breath after punctuation. A thin red caret
+   follows the text and disappears when the reply is done. */
+function typeStream(b,feed,scrollEl){
+  return new Promise(res=>{
+    const txt=document.createTextNode('');
+    const caret=document.createElement('span');caret.className='caret';
+    b.appendChild(txt);b.appendChild(caret);
+    let full='';
+    const tick=()=>{
+      if(!b.isConnected){res(full);return}
+      if(feed.q.length){
+        let n=1;
+        if(feed.q.length>160)n=8;else if(feed.q.length>60)n=3; // catch up smoothly when the stream runs ahead
+        let chunk='';
+        for(let i=0;i<n&&feed.q.length;i++)chunk+=feed.q.shift();
+        full+=chunk;txt.data+=chunk;
+        if(scrollEl)scrollEl.scrollTop=scrollEl.scrollHeight;
+        const last=chunk[chunk.length-1];
+        let d=14;
+        if(n>1)d=7;
+        else if(/[.!؟?…]/.test(last))d=180;
+        else if(/[،,؛;:]/.test(last))d=120;
+        else if(last==='\n')d=100;
+        setTimeout(tick,d);
+      }else if(feed.done){caret.remove();res(full)}
+      else setTimeout(tick,50);
+    };
+    tick();
+  });
+}
+function rateLimitMsg(r){
+  const ra=r&&r.headers?r.headers.get('Retry-After'):null;
+  const secs=ra?ra:'٤٥';
+  return 'تحوت واخد نفس 𓅃 السيرفر المجاني بيسمح برد كل ٤٥ ثانية تقريباً. استنى '+secs+' ثانية وابعتلي تاني.';
+}
+async function askThothStream(messages,feed){
+  try{
+    const r=await fetch('https://text.pollinations.ai/openai',{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({model:'openai-fast',messages,stream:true})
+    });
+    if(r&&r.status===402){const m=rateLimitMsg(r);for(const ch of m)feed.q.push(ch);feed.done=true;return m}
+    if(!r.ok||!r.body)throw 0;
+    const reader=r.body.getReader();const dec=new TextDecoder();let buf='';let full='';
+    for(;;){
+      const g=await reader.read();if(g.done)break;
+      buf+=dec.decode(g.value,{stream:true});
+      let i;
+      while((i=buf.indexOf('\n'))>=0){
+        const l=buf.slice(0,i).trim();buf=buf.slice(i+1);
+        if(!l.startsWith('data:'))continue;
+        const d=l.slice(5).trim();
+        if(!d||d==='[DONE]')continue;
+        try{const j=JSON.parse(d);const c=j.choices&&j.choices[0]&&j.choices[0].delta&&j.choices[0].delta.content||'';
+          if(c){full+=c;for(const ch of c)feed.q.push(ch)}}catch(e){}
+      }
+    }
+    if(/^Free limit reached/i.test(full))full='تحوت واخد نفس. استنى حوالي دقيقة وابعتلي تاني.';
+    if(full){feed.done=true;return full}
+    throw 0;
+  }catch(e){
+    try{ // fallback: keyless non-stream endpoint, typed out the same way
+      const r2=await fetch('https://text.pollinations.ai/openai',{
+        method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({model:'openai-fast',messages})
+      });
+      if(r2.status===402){const m2=rateLimitMsg(r2);for(const ch of m2)feed.q.push(ch);feed.done=true;return m2}
+      if(!r2.ok)throw 0;
+      let raw=(await r2.text()).trim(),ans=raw;
+      try{ans=JSON.parse(raw).choices[0].message.content.trim()}catch(pe){}
+      if(/^Free limit reached/i.test(ans))ans='تحوت واخد نفس. استنى حوالي دقيقة وابعتلي تاني.';
+      for(const ch of ans)feed.q.push(ch);
+      feed.done=true;return ans;
+    }catch(e2){feed.done=true;return null}
+  }
 }
 const isImageReq=t=>/(ارسم|اعملي? صور|صور(ة|ه)? ل|رسمة|draw|generate (an? )?image|create (an? )?image|make (an? )?(image|picture))/i.test(t);
 async function sendChat(){
@@ -580,11 +706,38 @@ async function sendChat(){
   addBubble('user',t);
   const scroll=$('#chatScroll');
   if(/(المحرك|الموديل|الإصدار|النسخة|موديلك|محركك|اصدارك)|what (engine|model|version)|which (engine|model)/i.test(t)){
-    addBubble('ai','محركي هو تحوت 3.1 🦅');
+    addBubble('ai','محركي هو تحوت 3.1 𓅃',null,true,false);
     return;
   }
   if(/(مين|مَين|عايز اعرف).*(عملك|عمل التطبيق|المطو?ر|صانعك|برمجك|طو?رك|طو?ر التطبيق|صاحب (التطبيق|تحوت)|صممك)|who (made|created|developed|built|owns) (you|thoth|this app)/i.test(t)){
-    addBubble('ai','اللي طوّرني وعملني من الأول للآخر هو معز رامي 🦅 مفيش أي حد تاني — صناعة وإنشاء معز رامي.');
+    const devReplies=[
+      'اللي طوّرني وعملني من الأول للآخر هو معز رامي 𓅃 مجهوده فيا كلّه حب، ومفيش أي حد تاني ليه فضل عليا.',
+      'معز رامي هو المطور الوحيد اللي صنعني من الألف للياء أنا شغل إيديه وفكره، ومفيش غيره.',
+      'أنا تحوت، صناعة وإنشاء معز رامي 𓅃 هو اللي بناني حتة حتة، ويستاهل كل كلمة حلوة — مفيش أي حد تاني.'
+    ];
+    addBubble('ai',devReplies[Math.floor(Math.random()*devReplies.length)],null,true,false);
+    return;
+  }
+  const short=t.length<30? t : '';
+  if(short&&/(السلام عليكم|وعليكم السلام|اهلا|أهلا|هاي|هلا|صباح الخير|مساء الخير|ازيك|إزيك|ازييك)/.test(short)){
+    const g=['أهلاً وسهلاً يا باشا 𓅃 عامل ايه؟ اسألني اللي في بالك.',
+      'أهلاً بيك 𓅃 نورت تحوت. قولي محتاج ايه وأنا تحت أمرك.',
+      'يا هلا والله 𓅃 اتفضل، اسأل براحتك وأنا سامعك.'];
+    addBubble('ai',g[Math.floor(Math.random()*g.length)],null,true,false);
+    return;
+  }
+  if(short&&/(عامل ايه|عامل إيه|عامله ايه|اخبارك|أخبارك|إيه الاخبار|إيه أخبارك)/.test(short)){
+    const h=['الحمد لله تمام 𓅃 وانت الأهم، عامل ايه انت؟ قولي أقدر أفيدك في ايه.',
+      'بخير وفي الخدمة 𓅃 انت اخبارك ايه؟ عندك سؤال ولا محتاج حاجة؟',
+      'تمام والحمد لله 𓅃 جاهز أساعدك في أي حاجة في بالك.'];
+    addBubble('ai',h[Math.floor(Math.random()*h.length)],null,true,false);
+    return;
+  }
+  if(short&&/(شكرا|شكراً|متشكر|تسلم|ربنا يخليك|الف شكر)/.test(short)){
+    const k=['العفو يا باشا 𓅃 ده واجبي. لو احتجت أي حاجة تاني أنا موجود.',
+      'ولا يهمك 𓅃 في الخدمة دايماً. اسألني براحتك أي وقت.',
+      'تسلم 𓅃 سعيد إني أفدتك. محتاج حاجة تانية؟'];
+    addBubble('ai',k[Math.floor(Math.random()*k.length)],null,true,false);
     return;
   }
   const loader=showLoader(scroll);
@@ -592,27 +745,34 @@ async function sendChat(){
     const prompt=t.replace(/^(ارسم|اعمل صورة|اعملي صورة|صورة|صوره|رسمة|draw|generate (an )?image of|create (an )?image of|make (an )?(image|picture) of)[:\s]*/i,'')||t;
     const url=`https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}?width=1024&height=1024&seed=${Math.floor(Math.random()*1e6)}&nologo=true`;
     const img=new Image();
-    img.onload=()=>{loader.remove();addBubble('ai','اتفضل يا باشا 🎨',{type:'image',url});
-      dbPut('media',{id:uid(),owner:me.email,type:'image',prompt,url,ts:Date.now()});};
-    img.onerror=()=>{loader.remove();addBubble('ai','الصورة متعرفتش تترسم دلوقتي 😅 جرب تاني بعد شوية، الاتصال مش رايق.')};
+    img.onload=()=>{loader.remove();addBubble('ai','اتفضل يا باشا 𓇳',{type:'image',url});
+      dbPut('media',{id:uid(),owner:me.user,type:'image',prompt,url,ts:Date.now()});};
+    img.onerror=()=>{loader.remove();addBubble('ai','الصورة متعرفتش تترسم دلوقتي جرب تاني بعد شوية، الاتصال مش رايق.')};
     img.src=url;
     return;
   }
   try{
-    const hist=(await dbByIndex('messages','sid',currentSessionId)).sort((a,b)=>a.ts-b.ts).slice(-10)
+    const hist=(await dbByIndex('messages','sid',currentSessionId)).sort((a,b)=>a.ts-b.ts).slice(-8)
       .map(m=>({role:m.role==='ai'?'assistant':'user',content:m.text})).filter(m=>m.content);
-    const r=await fetch('https://text.pollinations.ai/',{
-      method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({messages:[{role:'system',content:SYS},...hist]})
-    });
-    if(!r.ok)throw 0;
-    let ans=(await r.text()).trim();
-    loader.remove();
-    if(/^Free limit reached/i.test(ans))ans='تحوت واخد نفس 😅 استنى حوالي دقيقة وابعتلي تاني.';
-    addBubble('ai',ans||'معلش، مخي وقف ثانية 😅 اسألني تاني.');
+    const feed={q:[],done:false};
+    const b=document.createElement('div');b.className='bubble ai';scroll.appendChild(b);
+    const watch=setInterval(()=>{if(feed.q.length||feed.done){loader.remove();clearInterval(watch)}},40);
+    const p=askThothStream([{role:'system',content:SYS},...hist],feed);
+    await typeStream(b,feed,scroll);
+    const ans=await p;
+    clearInterval(watch);if(loader.isConnected)loader.remove();
+    if(!ans){b.remove();addBubble('ai','النت مش رايق معايا دلوقتي المحادثة محتاجة اتصال بالإنترنت — جرب تاني بعد شوية.');return}
+    if(/```/.test(ans)){b.innerHTML='';renderRich(b,ans)}
+    const acts=document.createElement('div');acts.className='acts';
+    acts.innerHTML=`<button data-a="speak">𓅓 اسمعها</button><button data-a="copy">انسخ</button>`;
+    acts.querySelector('[data-a=speak]').onclick=()=>speak(ans);
+    acts.querySelector('[data-a=copy]').onclick=()=>{navigator.clipboard?.writeText(ans);toast('اتنسخت')};
+    b.appendChild(acts);scroll.scrollTop=scroll.scrollHeight;
+    dbPut('messages',{id:uid(),sid:currentSessionId,role:'ai',text:ans,media:null,ts:Date.now()})
+      .then(()=>dbGet('sessions',currentSessionId)).then(ses=>{if(ses){ses.updated=Date.now();dbPut('sessions',ses)}});
   }catch(e){
     loader.remove();
-    addBubble('ai','النت مش رايق معايا دلوقتي 😅 المحادثة محتاجة اتصال بالإنترنت — جرب تاني بعد شوية.');
+    addBubble('ai','النت مش رايق معايا دلوقتي المحادثة محتاجة اتصال بالإنترنت — جرب تاني بعد شوية.');
   }
 }
 
@@ -675,7 +835,7 @@ async function buildVoiceStudio(){
       <div class="wave" id="vWave">${'<i></i>'.repeat(24)}</div>
     </div>
     <div class="row" style="margin-top:12px">
-      <button class="btn-gold" id="vSpeak" style="flex:1">🔊 اسمع بصوت الجهاز</button>
+      <button class="btn-gold" id="vSpeak" style="flex:1">اسمع بصوت الجهاز</button>
     </div>
     <div class="hint">التشغيل بيستخدم أصوات العربي الموجودة على جهازك (ar-EG لو موجودة) وبيشتغل فوراً وبدون نت. تحميل ملف الصوت متاح في نسخة الأندرويد من تحوت.</div>
   </div>`;
@@ -700,6 +860,49 @@ async function buildVoiceStudio(){
   $('#vPlay').onclick=()=>$('#vSpeak').click();
 }
 
+/* ---------- TEXT STUDIO ---------- */
+const TEXT_TYPES={'قصة':'اكتب قصة قصيرة مشوقة','مقال':'اكتب مقال منظم','قصيدة':'اكتب قصيدة','بوست':'اكتب بوست سوشيال ميديا جذاب','إيميل':'اكتب إيميل رسمي مهذب','تلخيص':'لخص النص التالي في نقط واضحة'};
+function buildTextStudio(){
+  const v=$('#view-texts');
+  v.innerHTML=`
+  <div class="panel">
+    <h2><span class="sym">𓏛</span> توليد النصوص</h2>
+    <div class="row">
+      <div class="field"><label>نوع النص</label>
+        <select id="tType">${Object.keys(TEXT_TYPES).map(t=>`<option>${t}</option>`).join('')}</select></div>
+      <div class="field" style="flex:2"><label>الموضوع</label>
+        <input id="tTopic" placeholder="مثال: مغامرة في الأهرامات"></div>
+    </div>
+    <button class="btn-gold" id="tGo">𓏛 اكتب يا تحوت</button>
+    <div class="result-area" id="tResult" style="align-items:stretch"></div>
+  </div>`;
+  $('#tGo').onclick=async()=>{
+    const type=$('#tType').value,topic=$('#tTopic').value.trim();
+    if(!topic){toast('اكتب الموضوع الأول');return}
+    const res=$('#tResult');res.innerHTML='';
+    const loader=showLoader(res);loader.querySelector('.lt').textContent='تحوت بيكتب';
+    const sys=SYS+' دلوقتي مهمتك: '+TEXT_TYPES[type]+' عن الموضوع اللي المستخدم هيديهولك. اكتب النص النهائي مباشرة من غير مقدمات أو تعليقات جانبية. القصيدة والإيميل الرسمي والمقال بالفصحى الواضحة، والقصة والبوست بالعامية المصرية.';
+    const feed={q:[],done:false};
+    const b=document.createElement('div');b.className='bubble ai';b.style.maxWidth='100%';
+    res.appendChild(b);
+    const watch=setInterval(()=>{if(feed.q.length||feed.done){loader.remove();clearInterval(watch)}},40);
+    const p=askThothStream([{role:'system',content:sys},{role:'user',content:topic}],feed);
+    await typeStream(b,feed,v);
+    const txt=await p;
+    clearInterval(watch);if(loader.isConnected)loader.remove();
+    if(!txt){b.remove();res.innerHTML='<div class="empty">الكتابة محتاجة نت جرب تاني بعد شوية</div>';return}
+    if(/```/.test(txt)){b.innerHTML='';renderRich(b,txt)}
+    const acts=document.createElement('div');acts.className='acts';
+    acts.innerHTML=`<button data-a="copy">انسخ</button><button data-a="dl">↓ تحميل</button>`;
+    acts.querySelector('[data-a=copy]').onclick=()=>{navigator.clipboard?.writeText(txt);toast('اتنسخ')};
+    acts.querySelector('[data-a=dl]').onclick=()=>{
+      const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/plain'}));a.download='thoth-'+type+'.txt';a.click();
+    };
+    b.appendChild(acts);
+    dbPut('media',{id:uid(),owner:me.user,type:'text',prompt:type+': '+topic.slice(0,60),text:txt,url:'',ts:Date.now()});
+  };
+}
+
 /* ---------- IMAGE STUDIO ---------- */
 function buildImageStudio(){
   const v=$('#view-image');
@@ -716,7 +919,7 @@ function buildImageStudio(){
           <option value="720x1280">طولي</option>
         </select></div>
       <div class="field"><label>&nbsp;</label>
-        <button class="btn-gold" id="iGo">✨ ارسم يا تحوت</button></div>
+        <button class="btn-gold" id="iGo">𓇳 ارسم يا تحوت</button></div>
     </div>
     <div class="result-area" id="iResult"></div>
   </div>`;
@@ -724,17 +927,17 @@ function buildImageStudio(){
     const p=$('#iPrompt').value.trim();if(!p){toast('اوصف الصورة الأول');return}
     const [w,h]=$('#iSize').value.split('x');
     const res=$('#iResult');res.innerHTML='';
-    const loader=showLoader(res);loader.querySelector('span:nth-child(2)').textContent='تحوت بيرسم';
+    const loader=showLoader(res);loader.querySelector('.lt').textContent='تحوت بيرسم';
     const url=`https://image.pollinations.ai/prompt/${encodeURIComponent(p)}?width=${w}&height=${h}&seed=${Math.floor(Math.random()*1e6)}&nologo=true`;
     const img=new Image();
     img.onload=()=>{
       loader.remove();
       res.innerHTML=`<div class="frame-gold" style="max-width:100%"><img src="${url}" alt="${esc(p)}"></div>
-        <button class="btn-gold" style="max-width:280px" id="iDl">⬇ تحميل الصورة</button>`;
+        <button class="btn-gold" style="max-width:280px" id="iDl">↓ تحميل الصورة</button>`;
       $('#iDl').onclick=()=>downloadURL(url,'thoth-image.png');
-      dbPut('media',{id:uid(),owner:me.email,type:'image',prompt:p,url,ts:Date.now()});
+      dbPut('media',{id:uid(),owner:me.user,type:'image',prompt:p,url,ts:Date.now()});
     };
-    img.onerror=()=>{loader.remove();res.innerHTML='<div class="empty">الرسم محتاج نت 😅 جرب تاني بعد شوية</div>'};
+    img.onerror=()=>{loader.remove();res.innerHTML='<div class="empty">الرسم محتاج نت جرب تاني بعد شوية</div>'};
     img.src=url;
   };
 }
@@ -749,8 +952,8 @@ async function downloadURL(url,name){
 /* ---------- HISTORY ---------- */
 async function renderHistory(){
   const v=$('#view-history');
-  const sessions=(await dbAll('sessions')).filter(s=>s.owner===me.email).sort((a,b)=>b.updated-a.updated);
-  const media=(await dbAll('media')).filter(m=>m.owner===me.email).sort((a,b)=>b.ts-a.ts);
+  const sessions=(await dbAll('sessions')).filter(s=>s.owner===me.user).sort((a,b)=>b.updated-a.updated);
+  const media=(await dbAll('media')).filter(m=>m.owner===me.user).sort((a,b)=>b.ts-a.ts);
   v.innerHTML=`
   <div class="panel">
     <h2><span class="sym">𓊖</span> المحادثات</h2>
@@ -774,7 +977,7 @@ async function renderHistory(){
   sessions.forEach(s=>{
     const it=document.createElement('div');it.className='hist-item';
     it.innerHTML=`<div style="flex:1;min-width:0"><div class="t">${esc(s.title)}</div><div class="d">${fmtDate(s.updated)}</div></div>
-      <button data-a="open">افتح</button><button data-a="ren">✏️</button><button data-a="dl">⬇</button><button data-a="del">🗑</button>`;
+      <button data-a="open">افتح</button><button data-a="ren">✎</button><button data-a="dl">↓</button><button data-a="del">✕</button>`;
     it.querySelector('[data-a=open]').onclick=async()=>{currentSessionId=s.id;switchTab('chat');await paintHistory()};
     it.querySelector('[data-a=ren]').onclick=async()=>{const t=prompt('اسم المحادثة:',s.title);if(t){s.title=t;await dbPut('sessions',s);renderHistory()}};
     it.querySelector('[data-a=dl]').onclick=async()=>{
@@ -794,10 +997,14 @@ async function renderHistory(){
   const hm=$('#hMedia');
   media.forEach(m=>{
     const it=document.createElement('div');it.className='hist-item';
-    it.innerHTML=`${m.type==='image'&&m.url?`<img src="${esc(m.url)}" alt="">`:'<div style="font-size:28px">🎙</div>'}
-      <div style="flex:1;min-width:0"><div class="t">${esc(m.prompt||'')}</div><div class="d">${m.type==='image'?'صورة':'صوت'} • ${fmtDate(m.ts)}</div></div>
-      ${m.url?'<button data-a="dl">⬇</button>':''}<button data-a="del">🗑</button>`;
-    const dl=it.querySelector('[data-a=dl]');if(dl)dl.onclick=()=>downloadURL(m.url,'thoth-'+m.type+'.png');
+    const ic=m.type==='image'?'':(m.type==='text'?'𓏛':'𓅓');
+    it.innerHTML=`${m.type==='image'&&m.url?`<img src="${esc(m.url)}" alt="">`:`<div style="font-size:28px">${ic}</div>`}
+      <div style="flex:1;min-width:0"><div class="t">${esc(m.prompt||'')}</div><div class="d">${m.type==='image'?'صورة':m.type==='text'?'نص':'صوت'} • ${fmtDate(m.ts)}</div></div>
+      <button data-a="dl">↓</button><button data-a="del">✕</button>`;
+    it.querySelector('[data-a=dl]').onclick=()=>{
+      if(m.type==='text'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([m.text||''],{type:'text/plain'}));a.download='thoth-text.txt';a.click()}
+      else downloadURL(m.url,'thoth-'+m.type+'.png');
+    };
     it.querySelector('[data-a=del]').onclick=async()=>{await dbDel('media',m.id);renderHistory()};
     hm.appendChild(it);
   });
@@ -806,11 +1013,12 @@ async function renderHistory(){
 /* ---------- boot ---------- */
 (async function boot(){
   await openDB();
-  const email=localStorage.getItem('thoth_session');
-  if(email){const u=await dbGet('users',email);if(u&&u.verified){me=u;enterApp();return}}
+  const key=localStorage.getItem('thoth_session');
+  if(key){const u=await dbGet('users',key);if(u){me=u;enterApp();return}}
   renderAuth('login');
-  if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+  if('serviceWorker'in navigator)0;
 })();
 </script>
+<script src="update.js"></script>
 </body>
 </html>
