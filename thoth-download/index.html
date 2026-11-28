@@ -5,71 +5,72 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>تحميل تحوت — Thoth</title>
 <meta name="description" content="نزّل تحوت لأندرويد وويندوز. صناعة وإنشاء معز رامي">
-<meta name="theme-color" content="#0b0b0e">
+<meta name="theme-color" content="#0a0805">
 <link rel="icon" href="/thoth/icon-192.png">
 <link rel="stylesheet" href="/thoth/fonts.css">
 <style>
-:root{--red:#ce1126;--ink:#0b0b0e;--card:rgba(255,255,255,.05);--line:rgba(255,255,255,.14);--muted:#a9a6a0;--gold:#f3c04a}
-*{box-sizing:border-box}
-body{margin:0;min-height:100vh;background:radial-gradient(1200px 600px at 50% -10%,rgba(206,17,38,.28),transparent 60%),var(--ink);color:#f6f3ee;font-family:Almarai,Tajawal,sans-serif;line-height:1.8}
-.stripe{height:5px;background:linear-gradient(90deg,#ce1126 0 33.3%,#f6f3ee 33.3% 66.6%,#111 66.6%)}
-.wrap{max-width:880px;margin:0 auto;padding:28px 18px 60px}
-.hero{text-align:center;padding:18px 0 10px}
-.hero img{width:92px;height:92px;border-radius:22px;border:1px solid var(--line)}
-h1{font-family:Amiri,serif;font-size:44px;margin:10px 0 0;font-weight:700}
-.en{letter-spacing:6px;font-size:12px;color:var(--muted)}
-.sub{color:#d8d5cf;margin:12px auto 0;max-width:520px}
-.ver{display:inline-block;margin-top:14px;padding:4px 14px;border:1px solid var(--line);border-radius:999px;font-size:13px;color:var(--gold)}
+:root{--black:#0a0805;--gold:#c9a35a;--gold2:#f0d089;--goldd:#8a6a35;--white:#f7f2e4;--muted:#b3a98f;--card:rgba(20,14,7,.62);--line:rgba(240,208,137,.22)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;background:var(--black);color:var(--white);font-family:Almarai,Tajawal,sans-serif;line-height:1.8;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:-2;background:url('/thoth/bg.jpg') center/cover no-repeat;opacity:.8}
+body::after{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(900px 500px at 85% -5%,rgba(201,163,90,.22),transparent 60%),linear-gradient(180deg,rgba(12,9,5,.5),rgba(12,9,5,.45) 40%,rgba(12,9,5,.72))}
+.stripe{height:9px;width:100%;background:linear-gradient(90deg,#ce1126 0 33.33%,#f7f2e4 33.33% 66.66%,#000 66.66%);box-shadow:0 1px 0 rgba(240,208,137,.35),0 2px 8px rgba(0,0,0,.6)}
+.wrap{max-width:900px;margin:0 auto;padding:26px 18px 60px}
+.hero{text-align:center;padding:10px 0}
+.hero img{width:min(300px,70vw);height:auto;aspect-ratio:1;border-radius:28px;border:1px solid var(--line);box-shadow:0 14px 40px rgba(0,0,0,.65),0 0 0 1px rgba(240,208,137,.12)}
+h1{font-family:Changa,Amiri,sans-serif;font-size:46px;margin:14px 0 0;font-weight:700;color:var(--gold2);text-shadow:0 2px 12px rgba(0,0,0,.7)}
+.en{letter-spacing:7px;font-size:12px;color:var(--muted)}
+.sub{color:#e9e2cf;margin:12px auto 0;max-width:540px}
+.ver{display:inline-block;margin-top:14px;padding:4px 16px;border:1px solid var(--line);border-radius:999px;font-size:13px;color:var(--gold2);background:rgba(10,8,5,.55)}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:26px}
-@media(max-width:680px){.grid{grid-template-columns:1fr}}
-.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;display:flex;flex-direction:column}
-.card h2{margin:0 0 4px;font-size:22px}
+@media(max-width:680px){.grid{grid-template-columns:1fr}h1{font-size:38px}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;display:flex;flex-direction:column;backdrop-filter:blur(6px)}
+.card h2{margin:0 0 4px;font-size:22px;color:var(--gold2);font-family:Changa,sans-serif}
 .meta{color:var(--muted);font-size:13px;margin-bottom:14px}
-.btn{display:block;text-align:center;text-decoration:none;color:#fff;font-weight:700;font-size:17px;padding:15px 16px;border-radius:14px;background:linear-gradient(135deg,#ff2d45,#7a0a18);box-shadow:0 8px 22px rgba(206,17,38,.4);margin-top:auto}
+.btn{display:block;text-align:center;text-decoration:none;color:#1a1208;font-weight:700;font-size:17px;padding:15px 16px;border-radius:14px;background:linear-gradient(135deg,#f0d089,#c9a35a 55%,#8a6a35);box-shadow:0 8px 22px rgba(0,0,0,.5);margin-top:auto}
 .btn:active{transform:translateY(1px)}
-.card ul{margin:0 0 16px;padding-inline-start:20px;color:#d8d5cf;font-size:14px}
-section{margin-top:28px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px 22px}
-section h3{margin:0 0 8px;font-size:18px}
-section ul{margin:0;padding-inline-start:20px;color:#d8d5cf;font-size:14.5px}
+.card ul{margin:0 0 16px;padding-inline-start:20px;color:#e9e2cf;font-size:14px}
+section{margin-top:26px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px 22px;backdrop-filter:blur(6px)}
+section h3{margin:0 0 8px;font-size:18px;color:var(--gold2);font-family:Changa,sans-serif}
+section ul{margin:0;padding-inline-start:20px;color:#e9e2cf;font-size:14.5px}
 section li{margin:4px 0}
-.note{color:var(--muted);font-size:13px;margin-top:10px}
-a.lnk{color:var(--gold)}
+a.lnk{color:var(--gold2)}
 footer{text-align:center;color:var(--muted);font-size:13px;margin-top:34px}
-footer b{color:#f6f3ee}
+footer b{color:var(--white)}
 </style>
 </head>
 <body>
 <div class="stripe"></div>
 <div class="wrap">
   <div class="hero">
-    <img src="/thoth/icon-192.png" alt="تحوت">
+    <img src="/thoth/logo-full.png" alt="شعار تحوت">
     <h1>تحوت</h1>
     <div class="en">THOTH</div>
     <p class="sub">مساعدك الذكي المصري. نزّله على موبايلك أو كمبيوترك، واستخدم نفس الحساب في كل مكان.</p>
-    <span class="ver" id="ver">النسخة 1.8</span>
+    <span class="ver" id="ver">النسخة 1.9</span>
   </div>
 
   <div class="grid">
     <div class="card">
       <h2>أندرويد</h2>
-      <div class="meta" id="apkMeta">ملف APK، حوالي 1.3 ميجا. أندرويد 8 أو أحدث.</div>
+      <div class="meta" id="apkMeta">ملف APK، حوالي 3 ميجا. أندرويد 8 أو أحدث.</div>
       <ul><li>نزّل الملف وافتحه من الإشعارات أو من تطبيق الملفات.</li><li>هيسألك تسمح بالتثبيت من المتصفح، دي خطوة عادية لأي تطبيق من برّه المتجر.</li></ul>
-      <a class="btn" id="apk" href="https://github.com/momo1144-mo/thoth/releases/download/v1.8/Thoth-1.8.apk">نزّل نسخة أندرويد</a>
+      <a class="btn" id="apk" href="https://github.com/momo1144-mo/thoth/releases/download/v1.9/Thoth-1.9.apk">نزّل نسخة أندرويد</a>
     </div>
     <div class="card">
       <h2>ويندوز</h2>
-      <div class="meta" id="exeMeta">برنامج تثبيت، حوالي 75 ميجا. ويندوز 10 أو 11 (64 بت).</div>
+      <div class="meta" id="exeMeta">برنامج تثبيت، حوالي 103 ميجا. ويندوز 10 أو 11 (64 بت).</div>
       <ul><li>شغّل الملف واتبع المعالج.</li><li>بيعمل اختصار على سطح المكتب وفي قايمة ابدأ، وفيه إلغاء تثبيت من إعدادات ويندوز.</li></ul>
-      <a class="btn" id="exe" href="https://github.com/momo1144-mo/thoth/releases/download/v1.8/Thoth-Setup-1.8.exe">نزّل نسخة ويندوز</a>
+      <a class="btn" id="exe" href="https://github.com/momo1144-mo/thoth/releases/download/v1.9/Thoth-Setup-1.9.exe">نزّل نسخة ويندوز</a>
     </div>
   </div>
 
   <section>
     <h3>جديد في هذه النسخة</h3>
     <ul id="log">
-      <li>تسجيل الدخول بحساب إيميل حقيقي مع رسالة تأكيد، ونفس الحساب على الموقع وأندرويد وويندوز.</li>
-      <li>تحسينات في شكل شاشة الكمبيوتر.</li>
-      <li>أسماء ملفات التحميل بقت بالنسخة.</li>
+      <li>شعار تحوت الجديد وثيم برونزي وذهبي بخلفية منقوشة.</li>
+      <li>أيقونة تحوت الجديدة على ويندوز وأندرويد.</li>
+      <li>إصلاح عرض الهيدر بعرض الشاشة.</li>
     </ul>
   </section>
 
@@ -102,7 +103,7 @@ footer b{color:#f6f3ee}
     if(v)document.getElementById('ver').textContent='النسخة '+v;
     if(apk){document.getElementById('apk').href=apk.browser_download_url;document.getElementById('apkMeta').textContent='ملف APK، حوالي '+mb(apk.size)+' ميجا. أندرويد 8 أو أحدث.'}
     if(exe){document.getElementById('exe').href=exe.browser_download_url;document.getElementById('exeMeta').textContent='برنامج تثبيت، حوالي '+mb(exe.size)+' ميجا. ويندوز 10 أو 11 (64 بت).'}
-    if(j.body){var lines=j.body.split('\n').map(function(s){return s.trim()}).filter(function(s){return s.indexOf('- ')===0});
+    if(j.body){var lines=j.body.split('\n').map(function(s){return s.trim()}).filter(function(s){return s.indexOf('- ')===0&&s.indexOf('http')<0&&s.indexOf('Thoth-')<0});
       if(lines.length){var ul=document.getElementById('log');ul.innerHTML='';lines.forEach(function(s){var li=document.createElement('li');li.textContent=s.slice(2);ul.appendChild(li)})}}
   }).catch(function(){});
 })();
