@@ -123,8 +123,11 @@ header .spacer{flex:1}
 #drawer .d-chat .tt{flex:1;min-width:0}
 #drawer .d-chat .t1{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #drawer .d-chat .t2{font-size:11px;color:var(--muted)}
-#drawer .d-chat .dx{background:none;border:none;color:var(--muted);font-size:14px;padding:2px 6px;border-radius:7px;flex-shrink:0}
+#drawer .d-chat .dx{background:none;border:1px solid transparent;color:var(--muted);font-size:16px;min-width:38px;min-height:38px;border-radius:9px;flex-shrink:0;touch-action:manipulation}
 #drawer .d-chat .dx:hover{color:var(--red2);background:rgba(206,17,38,.12)}
+.dx.armed,.d-clr.armed,.hist-item button.armed{background:rgba(206,17,38,.3)!important;color:#fff!important;border:1px solid var(--red)!important;font-size:12.5px;font-weight:700}
+#drawer .d-clr{background:none;border:1px solid var(--line);color:var(--muted);font-family:inherit;font-size:12px;font-weight:700;padding:6px 10px;border-radius:9px;touch-action:manipulation}
+#drawer .d-sect .btns{display:flex;gap:6px}
 #drawer .d-empty{font-size:12px;color:var(--muted);text-align:center;padding:10px 0}
 #drawer .d-user{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 4px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
 #drawer .d-credit{text-align:center;font-size:11.5px;color:var(--muted);padding-top:8px}
@@ -352,7 +355,7 @@ input[type=range]{width:100%;accent-color:var(--red)}
   <button class="d-tab" data-tab="image"><span class="ic">𓇳</span>توليد الصور</button>
   <button class="d-tab" data-tab="voice"><span class="ic">𓅓</span>الصوت المصري</button>
   <button class="d-tab" data-tab="history"><span class="ic">𓊖</span>السجل</button>
-  <div class="d-sect"><span>𓊖 محادثاتي</span><button id="dNew">＋ محادثة جديدة</button></div>
+  <div class="d-sect"><span>𓊖 محادثاتي</span><div class="btns"><button class="d-clr" id="dClr">مسح الكل</button><button id="dNew">＋ محادثة جديدة</button></div></div>
   <div class="d-chats" id="dChats"></div>
   <div class="d-div"></div>
   <div class="d-user"><span id="dUser"></span><button class="header-btn" id="dLogout">خروج</button></div>
@@ -523,6 +526,13 @@ function enterApp(){
   document.querySelectorAll('#drawer .d-tab').forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));
   $('#menuBtn').onclick=()=>{renderDrawerChats();$('#drawer').classList.add('open');$('#backdrop').classList.remove('hidden')};
   $('#dNew').onclick=()=>{currentSessionId=null;switchTab('chat');showWelcome();renderDrawerChats()};
+  armDelete($('#dClr'),'متأكد؟ اضغط تاني',async()=>{
+    const sessions=(await dbAll('sessions')).filter(s=>s.owner===me.user);
+    for(const s of sessions)await deleteChatDeep(s.id);
+    currentSessionId=null;switchTab('chat');showWelcome();
+    toast('اتمسحت كل المحادثات');
+    renderDrawerChats();
+  });
   renderDrawerChats();
   $('#backdrop').onclick=closeDrawer;
   $('#dLogout').onclick=doLogout;
@@ -539,14 +549,12 @@ async function renderDrawerChats(){
     it.className='d-chat'+(s.id===currentSessionId?' on':'');
     it.innerHTML=`<div class="tt"><div class="t1">${esc(s.title)}</div><div class="t2">${fmtDate(s.updated)}</div></div><button class="dx" title="مسح">✕</button>`;
     it.onclick=async()=>{currentSessionId=s.id;switchTab('chat');closeDrawer();await paintHistory();renderDrawerChats()};
-    it.querySelector('.dx').onclick=async e=>{
-      e.stopPropagation();
-      if(!confirm('تمسح المحادثة دي؟'))return;
-      (await dbByIndex('messages','sid',s.id)).forEach(m=>dbDel('messages',m.id));
-      await dbDel('sessions',s.id);
+    armDelete(it.querySelector('.dx'),'تمسح؟',async()=>{
+      await deleteChatDeep(s.id);
       if(currentSessionId===s.id){currentSessionId=null;switchTab('chat');showWelcome()}
+      toast('اتمسحت المحادثة');
       renderDrawerChats();
-    };
+    });
     box.appendChild(it);
   });
 }
@@ -735,6 +743,26 @@ async function askThothStream(messages,feed){
     }catch(e2){feed.done=true;return null}
   }
 }
+/* ---------- DELETE WITHOUT NATIVE CONFIRM (v1.6) ----------
+   Moez: "old chats don't get deleted" on his phone. Causes: native confirm()
+   can be blocked/auto-dismissed in PWA/WebView contexts, and the ✕ was a tiny
+   touch target next to a row that OPENS the chat on tap. Fix: big 38px delete
+   buttons with a two-tap arm pattern — first tap turns the button red "تمسح؟",
+   second tap within 3.5s actually deletes. No native dialogs anywhere. */
+function armDelete(btn,label,fn){
+  btn.addEventListener('click',e=>{
+    e.stopPropagation();
+    if(btn._armed){clearTimeout(btn._t);btn._armed=false;btn.classList.remove('armed');fn();return}
+    btn._armed=true;btn._old=btn.innerHTML;btn.classList.add('armed');btn.innerHTML=label;
+    btn._t=setTimeout(()=>{if(btn._armed){btn._armed=false;btn.classList.remove('armed');btn.innerHTML=btn._old}},3500);
+  });
+}
+async function deleteChatDeep(sid){
+  const msgs=await dbByIndex('messages','sid',sid);
+  await Promise.all(msgs.map(m=>dbDel('messages',m.id)));
+  await dbDel('sessions',sid);
+}
+
 /* ---------- IMAGE PROMPT ENHANCER (v1.5) ----------
    Short Arabic prompts confuse the image model (it hallucinated an empty room
    for "تمثال"). Thoth first translates/expands the description into a vivid
@@ -1162,13 +1190,12 @@ async function renderHistory(){
       const txt=msgs.map(m=>`${m.role==='user'?'أنا':'تحوت'}: ${m.text}`).join('\n\n');
       const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/plain'}));a.download='thoth-chat.txt';a.click();
     };
-    it.querySelector('[data-a=del]').onclick=async()=>{
-      if(!confirm('تمسح المحادثة دي؟'))return;
-      (await dbByIndex('messages','sid',s.id)).forEach(m=>dbDel('messages',m.id));
-      await dbDel('sessions',s.id);
+    armDelete(it.querySelector('[data-a=del]'),'تمسح؟',async()=>{
+      await deleteChatDeep(s.id);
       if(currentSessionId===s.id)currentSessionId=null;
-      renderHistory();
-    };
+      toast('اتمسحت المحادثة');
+      renderHistory();renderDrawerChats();
+    });
     hc.appendChild(it);
   });
   const hm=$('#hMedia');
@@ -1182,7 +1209,8 @@ async function renderHistory(){
       if(m.type==='text'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([m.text||''],{type:'text/plain'}));a.download='thoth-text.txt';a.click()}
       else downloadURL(m.url,'thoth-'+m.type+'.png');
     };
-    it.querySelector('[data-a=del]').onclick=async()=>{await dbDel('media',m.id);renderHistory()};
+    armDelete(it.querySelector('[data-a=del]'),'تمسح؟',async()=>{
+      await dbDel('media',m.id);toast('اتمسحت');renderHistory()});
     hm.appendChild(it);
   });
 }

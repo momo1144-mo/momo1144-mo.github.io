@@ -1,6 +1,6 @@
 /* Thoth update check: same idea as Wamda. version.json is published with every release. */
 (function(){
-  var CODE=150, NAME='1.5';
+  var CODE=160, NAME='1.6';
   var REMOTE='https://raw.githubusercontent.com/momo1144-mo/thoth/main/version.json';
   var native=!!window.ThothNative, desktop=!!window.ThothDesktop;
   var kind=native?'apk':(desktop?'exe':'web');
