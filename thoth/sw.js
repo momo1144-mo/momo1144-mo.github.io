@@ -1,4 +1,4 @@
-const CACHE='thoth-v100';
+const CACHE='thoth-v150';
 const SHELL=['./','./index.html','./update.js','./manifest.json','./fonts.css','./bg.jpg','./icon-192.png','./icon-512.png','./icon-180.png'];
 self.addEventListener('install',e=>{e.waitUntil(
   caches.open(CACHE).then(async c=>{

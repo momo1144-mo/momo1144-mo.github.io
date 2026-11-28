@@ -1,6 +1,6 @@
 /* Thoth update check: same idea as Wamda. version.json is published with every release. */
 (function(){
-  var CODE=100, NAME='1.0';
+  var CODE=150, NAME='1.5';
   var REMOTE='https://raw.githubusercontent.com/momo1144-mo/thoth/main/version.json';
   var native=!!window.ThothNative, desktop=!!window.ThothDesktop;
   var kind=native?'apk':(desktop?'exe':'web');
@@ -84,9 +84,16 @@
   function addDl(){
     if(kind!=='web')return;
     var dr=document.getElementById('drawer');
+    if(!document.getElementById('thDlCss')){
+      var st=document.createElement('style');st.id='thDlCss';
+      st.textContent='#drawer .d-dl{display:flex;align-items:center;gap:11px;background:rgba(206,17,38,.16);border:1px solid rgba(206,17,38,.5);color:#fff;padding:12px;border-radius:14px;font-size:15px;font-weight:700;text-align:start;margin:6px 0;width:100%;cursor:pointer;font-family:inherit}#drawer .d-dl .ic{color:var(--gold,#f3c04a);font-size:19px;width:24px;text-align:center;flex-shrink:0}#drawer .d-dl:active{background:rgba(206,17,38,.35)}';
+      document.head.appendChild(st);
+    }
     if(dr&&!dr.querySelector('.thDlBtn')){
-      var u=dr.querySelector('.d-user'),a=mkDlBtn('d-tab');a.style.cssText+=';width:100%;margin:6px 0;background:rgba(206,17,38,.18);border:1px solid rgba(206,17,38,.5);color:#fff;font-weight:700;text-align:center;justify-content:center';
-      if(u)u.parentNode.insertBefore(a,u);else dr.appendChild(a);
+      var hist=dr.querySelector('.d-tab[data-tab="history"]'),a=document.createElement('button');
+      a.type='button';a.className='thDlBtn d-dl';a.innerHTML='<span class="ic">\uD80C\uDFCF</span>\u0646\u0632\u0651\u0644 \u0627\u0644\u062A\u0637\u0628\u064A\u0642';
+      a.onclick=function(){var bd=document.getElementById('backdrop');dr.classList.remove('open');if(bd)bd.classList.add('hidden');dlPanel()};
+      if(hist&&hist.parentNode)hist.parentNode.insertBefore(a,hist.nextSibling);
     }
     var ab=document.getElementById('authBody');
     if(ab&&ab.parentNode&&!ab.parentNode.querySelector('.thDlBtn')){
