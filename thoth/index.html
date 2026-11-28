@@ -148,7 +148,28 @@ footer{
 footer b{color:var(--white);font-weight:700;text-shadow:0 0 12px rgba(206,17,38,.6)}
 
 /* ---------- auth ---------- */
-.auth-wrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 0}
+.auth-wrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 0;width:100%}
+.auth-hero{display:none}
+@media (min-width:900px){
+  .auth-wrap{display:grid;grid-template-columns:1.15fr 1fr;gap:0;max-width:1150px;margin:0 auto;padding:44px 28px;align-items:stretch}
+  .auth-hero{display:flex;flex-direction:column;justify-content:center;position:relative;overflow:hidden;padding:52px 56px;
+    border:1px solid var(--line);border-inline-end:none;border-radius:0 28px 28px 0;
+    background:linear-gradient(160deg,rgba(30,12,16,.9),rgba(10,10,14,.94));backdrop-filter:blur(20px)}
+  .auth-hero::before{content:"";position:absolute;top:-160px;left:-120px;width:480px;height:480px;border-radius:50%;
+    background:radial-gradient(circle,rgba(206,17,38,.28),transparent 65%);pointer-events:none}
+  .auth-hero img{width:150px;height:150px;border-radius:36px;box-shadow:0 0 0 1px var(--line),0 16px 44px rgba(206,17,38,.45);animation:floaty 3.5s ease-in-out infinite;margin-bottom:22px}
+  .auth-hero h1{font-family:'Amiri',serif;font-size:64px;line-height:1;margin:0 0 2px;text-shadow:0 0 34px rgba(206,17,38,.4)}
+  .auth-hero .en{letter-spacing:10px;color:var(--muted);font-size:13px;margin-bottom:20px}
+  .auth-hero .tag{color:var(--text);font-size:15.5px;line-height:2.1;margin-bottom:30px;max-width:420px}
+  .auth-hero .feat{display:flex;flex-direction:column;gap:14px}
+  .auth-hero .feat div{display:flex;align-items:center;gap:12px;font-size:14.5px;color:var(--white)}
+  .auth-hero .feat .ic{color:var(--gold);font-size:21px;width:30px;text-align:center;text-shadow:0 0 12px rgba(243,192,74,.6);flex-shrink:0}
+  .auth-hero .cr{position:absolute;bottom:22px;inset-inline-start:56px;font-size:12px;color:var(--muted)}
+  .auth-hero .cr b{color:var(--white)}
+  .auth-wrap .auth-card{width:auto;max-width:none;border-radius:28px 0 0 28px;border-inline-start:none}
+  .auth-wrap .auth-card .inner{padding:34px 34px 0;display:flex;flex-direction:column;justify-content:center;min-height:560px}
+  .auth-wrap .auth-card .logo-big,.auth-wrap .auth-card>h1,.auth-wrap .auth-card .sub{display:none}
+}
 .auth-card{
   width:100%;max-width:400px;overflow:hidden;
   background:rgba(16,16,20,.72);border:1px solid var(--line);border-radius:26px;
@@ -425,12 +446,108 @@ let currentSessionId=null;
 let voices=[];
 
 /* ---------- AUTH ---------- */
+/* ---------- FIREBASE AUTH (optional, v1.7) ----------
+   Moez now wants real email accounts with verification. He owns the Firebase
+   project: when the web config arrives, paste it into FIREBASE_CONFIG and the
+   app switches from device-local accounts to Firebase email/password auth.
+   Verification method: email LINK (sendEmailVerification) — free on Spark.
+   A "real 6-digit code" would need Cloud Functions (paid Blaze plan), so the
+   link method is used; tell Moez this is the free option.
+   While FIREBASE_CONFIG is null, everything below is dormant and the
+   device-local username/password auth stays in charge. */
+const FIREBASE_CONFIG=null;
+/* Paste Moez's web config here, e.g.:
+const FIREBASE_CONFIG={apiKey:'…',authDomain:'thoth-xxx.firebaseapp.com',projectId:'thoth-xxx',appId:'1:…:web:…'};
+*/
+let _fb=null;
+async function fbInit(){
+  if(!FIREBASE_CONFIG)return null;
+  if(_fb)return _fb;
+  const [{initializeApp},auth]=await Promise.all([
+    import('https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js'),
+    import('https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js')]);
+  const a=getAuth(initializeApp(FIREBASE_CONFIG));
+  _fb={a,
+    onState:auth.onAuthStateChanged,
+    signUp:auth.createUserWithEmailAndPassword,
+    signIn:auth.signInWithEmailAndPassword,
+    verify:auth.sendEmailVerification,
+    reset:auth.sendPasswordResetEmail,
+    profile:auth.updateProfile,
+    out:auth.signOut};
+  return _fb;
+}
+function fbErr(e){
+  const c=(e&&e.code)||'';
+  if(c.includes('email-already-in-use'))return'الإيميل ده عليه حساب بالفعل — ادخل بيه';
+  if(c.includes('invalid-email'))return'الإيميل مش مظبوط';
+  if(c.includes('weak-password'))return'الباسورد ضعيف — ٦ حروف على الأقل';
+  if(c.includes('user-not-found')||c.includes('wrong-password')||c.includes('invalid-credential'))return'الإيميل أو الباسورد غلط';
+  if(c.includes('too-many-requests'))return'محاولات كتير — استنى شوية وجرب تاني';
+  if(c.includes('network-request-failed'))return'النت مش رايق — جرب تاني';
+  return'حصلت مشكلة — جرب تاني';
+}
+async function fbStartAuth(mode){
+  const err=$('#aErr');err.textContent='';
+  const email=$('#aUser').value.trim(),pass=$('#aPass').value;
+  if(!/^\S+@\S+\.\S+$/.test(email)){err.textContent='اكتب إيميل صحيح';return}
+  if(pass.length<6){err.textContent='الباسورد ٦ حروف على الأقل';return}
+  err.textContent='ثانية…';
+  try{
+    const fb=await fbInit();
+    if(mode==='signup'){
+      const name=($('#aName')?.value.trim())||email.split('@')[0];
+      const cred=await fb.signUp(fb.a,email,pass);
+      try{await fb.profile(cred.user,{displayName:name})}catch(e){}
+      await fb.verify(cred.user);
+      await fb.out(fb.a);
+      renderVerifyNotice(email);
+      return;
+    }
+    const cred=await fb.signIn(fb.a,email,pass);
+    if(!cred.user.emailVerified){
+      try{await fb.verify(cred.user)}catch(e){}
+      await fb.out(fb.a);
+      renderVerifyNotice(email);
+      return;
+    }
+    me={user:email.toLowerCase(),name:cred.user.displayName||email.split('@')[0]};
+    localStorage.setItem('thoth_session',me.user);
+    toast('أهلاً بيك يا '+me.name+' 𓅃');
+    enterApp();
+  }catch(e){err.textContent=fbErr(e)}
+}
+function renderVerifyNotice(email){
+  $('#authBody').innerHTML=`
+    <div style="text-align:center;padding:18px 6px;line-height:2">
+      <div style="font-size:30px;color:var(--gold);margin-bottom:8px">𓅃</div>
+      <b>بعتنالك لينك تأكيد على</b><br><span dir="ltr" style="color:var(--gold)">${esc(email)}</span><br>
+      افتح الإيميل واضغط اللينك، وبعدها ادخل من هنا.<br>
+      <span style="color:var(--muted);font-size:13px">مش لاقيه؟ بص في السبام.</span>
+    </div>
+    <button class="btn-gold" id="aBack2">تمام، هأكد وأرجع</button>`;
+  $('#aBack2').onclick=()=>renderAuth('login');
+}
+
 function renderAuth(mode='login'){
   $('#drawer').classList.add('hidden');
   $('#menuBtn').classList.add('hidden');
   closeDrawer();
   app.innerHTML=`
   <div class="auth-wrap">
+    <div class="auth-hero">
+      <img src="logo-full.png" alt="تحوت">
+      <h1>تحوت</h1>
+      <div class="en">THOTH</div>
+      <div class="tag">مساعدك المصري الذكي، على اسم إله الحكمة والكتابة عند قدماء المصريين. بيفهم العامية، بيكتب ويبرمج، بيرسم صور حقيقية، وبيحكي بصوت عربي — وكل ده من غير مفاتيح أو اشتراكات.</div>
+      <div class="feat">
+        <div><span class="ic">𓂀</span>محادثة ذكية بالعامية المصري، بتكتب قدامك حرف حرف</div>
+        <div><span class="ic">𓇳</span>توليد صور بجودة عالية من وصفك، من غير علامة مائية</div>
+        <div><span class="ic">𓅓</span>صوت عربي متولد بالذكاء الاصطناعي، شغال على أي جهاز</div>
+        <div><span class="ic">𓊖</span>محادثاتك محفوظة على جهازك وبتتزامن مع حسابك</div>
+      </div>
+      <div class="cr">صناعة وإنشاء <b>معز رامي</b></div>
+    </div>
     <div class="auth-card">
       <div class="stripe"></div>
       <div class="inner">
@@ -451,6 +568,20 @@ function renderAuth(mode='login'){
 }
 function renderAuthForm(mode){
   const body=$('#authBody');
+  if(FIREBASE_CONFIG){
+    body.innerHTML=`
+      ${mode==='signup'?'<div class="field"><label>الاسم</label><input id="aName" placeholder="مثال: معز" autocomplete="name"></div>':''}
+      <div class="field"><label>الإيميل</label><input id="aUser" type="email" dir="ltr" placeholder="moez@example.com" autocomplete="email"></div>
+      <div class="field"><label>الباسورد</label><input id="aPass" type="password" dir="ltr" placeholder="٦ حروف على الأقل" autocomplete="${mode==='login'?'current-password':'new-password'}"></div>
+      <div class="err" id="aErr"></div>
+      <button class="btn-gold" id="aGo">${mode==='login'?'ادخل':'اعمل الحساب وابعت لينك التأكيد'}</button>
+      ${mode==='login'?'<div style="text-align:center;margin-top:10px"><button class="link-btn" id="aForgot">نسيت الباسورد؟</button></div>':''}
+      ${mode==='signup'?'<div class="hint" style="margin-top:8px">هيوصلك إيميل فيه لينك تأكيد — الحساب بيتفعل بعد ما تضغطه.</div>':''}`;
+    $('#aGo').onclick=()=>fbStartAuth(mode);
+    if(mode==='login')$('#aForgot').onclick=fbRenderForgot;
+    body.querySelectorAll('input').forEach(i=>i.addEventListener('keydown',e=>{if(e.key==='Enter')fbStartAuth(mode)}));
+    return;
+  }
   body.innerHTML=`
     <div class="field"><label>اسم المستخدم</label><input id="aUser" dir="ltr" placeholder="مثال: moez123" autocomplete="username"></div>
     <div class="field"><label>الباسورد</label><input id="aPass" type="password" dir="ltr" placeholder="••••••••" autocomplete="current-password"></div>
@@ -462,6 +593,20 @@ function renderAuthForm(mode){
   $('#aGo').onclick=()=>startAuth(mode);
   if(mode==='login')$('#aForgot').onclick=renderForgot;
   body.querySelectorAll('input').forEach(i=>i.addEventListener('keydown',e=>{if(e.key==='Enter')startAuth(mode)}));
+}
+function fbRenderForgot(){
+  $('#authBody').innerHTML=`
+    <div class="field"><label>الإيميل</label><input id="aUser" type="email" dir="ltr"></div>
+    <div class="err" id="aErr"></div>
+    <button class="btn-gold" id="aNext">ابعت لينك الاسترجاع</button>
+    <div style="text-align:center;margin-top:8px"><button class="link-btn" id="aBack">رجوع</button></div>`;
+  $('#aBack').onclick=()=>renderAuth('login');
+  $('#aNext').onclick=async()=>{
+    const email=$('#aUser').value.trim();
+    if(!/^\S+@\S+\.\S+$/.test(email)){$('#aErr').textContent='اكتب إيميل صحيح';return}
+    try{const fb=await fbInit();await fb.reset(fb.a,email);toast('اتبعت لينك الاسترجاع على إيميلك');renderAuth('login')}
+    catch(e){$('#aErr').textContent=fbErr(e)}
+  };
 }
 async function startAuth(mode){
   const user=$('#aUser').value.trim(), pass=$('#aPass').value, err=$('#aErr');
@@ -558,7 +703,9 @@ async function renderDrawerChats(){
     box.appendChild(it);
   });
 }
-function doLogout(){localStorage.removeItem('thoth_session');me=null;renderAuth('login')}
+function doLogout(){localStorage.removeItem('thoth_session');
+  if(FIREBASE_CONFIG&&_fb)_fb.out(_fb.a).catch(()=>{});
+  me=null;renderAuth('login')}
 function switchTab(t){
   document.querySelectorAll('#drawer .d-tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));
   closeDrawer();
@@ -1218,6 +1365,17 @@ async function renderHistory(){
 /* ---------- boot ---------- */
 (async function boot(){
   await openDB();
+  if(FIREBASE_CONFIG){
+    try{
+      const fb=await fbInit();
+      fb.onState(fb.a,u=>{
+        if(u&&u.emailVerified){me={user:u.email.toLowerCase(),name:u.displayName||u.email.split('@')[0]};enterApp()}
+        else renderAuth('login');
+      });
+    }catch(e){renderAuth('login')}
+    if('serviceWorker'in navigator)0;
+    return;
+  }
   const key=localStorage.getItem('thoth_session');
   if(key){const u=await dbGet('users',key);if(u){me=u;enterApp();return}}
   renderAuth('login');
