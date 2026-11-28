@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تحميل تحوت — Thoth</title>
+<meta name="description" content="نزّل تحوت لأندرويد وويندوز. صناعة وإنشاء معز رامي">
+<meta name="theme-color" content="#0b0b0e">
+<link rel="icon" href="/thoth/icon-192.png">
+<link rel="stylesheet" href="/thoth/fonts.css">
+<style>
+:root{--red:#ce1126;--ink:#0b0b0e;--card:rgba(255,255,255,.05);--line:rgba(255,255,255,.14);--muted:#a9a6a0;--gold:#f3c04a}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(1200px 600px at 50% -10%,rgba(206,17,38,.28),transparent 60%),var(--ink);color:#f6f3ee;font-family:Almarai,Tajawal,sans-serif;line-height:1.8}
+.stripe{height:5px;background:linear-gradient(90deg,#ce1126 0 33.3%,#f6f3ee 33.3% 66.6%,#111 66.6%)}
+.wrap{max-width:880px;margin:0 auto;padding:28px 18px 60px}
+.hero{text-align:center;padding:18px 0 10px}
+.hero img{width:92px;height:92px;border-radius:22px;border:1px solid var(--line)}
+h1{font-family:Amiri,serif;font-size:44px;margin:10px 0 0;font-weight:700}
+.en{letter-spacing:6px;font-size:12px;color:var(--muted)}
+.sub{color:#d8d5cf;margin:12px auto 0;max-width:520px}
+.ver{display:inline-block;margin-top:14px;padding:4px 14px;border:1px solid var(--line);border-radius:999px;font-size:13px;color:var(--gold)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:26px}
+@media(max-width:680px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;display:flex;flex-direction:column}
+.card h2{margin:0 0 4px;font-size:22px}
+.meta{color:var(--muted);font-size:13px;margin-bottom:14px}
+.btn{display:block;text-align:center;text-decoration:none;color:#fff;font-weight:700;font-size:17px;padding:15px 16px;border-radius:14px;background:linear-gradient(135deg,#ff2d45,#7a0a18);box-shadow:0 8px 22px rgba(206,17,38,.4);margin-top:auto}
+.btn:active{transform:translateY(1px)}
+.card ul{margin:0 0 16px;padding-inline-start:20px;color:#d8d5cf;font-size:14px}
+section{margin-top:28px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px 22px}
+section h3{margin:0 0 8px;font-size:18px}
+section ul{margin:0;padding-inline-start:20px;color:#d8d5cf;font-size:14.5px}
+section li{margin:4px 0}
+.note{color:var(--muted);font-size:13px;margin-top:10px}
+a.lnk{color:var(--gold)}
+footer{text-align:center;color:var(--muted);font-size:13px;margin-top:34px}
+footer b{color:#f6f3ee}
+</style>
+</head>
+<body>
+<div class="stripe"></div>
+<div class="wrap">
+  <div class="hero">
+    <img src="/thoth/icon-192.png" alt="تحوت">
+    <h1>تحوت</h1>
+    <div class="en">THOTH</div>
+    <p class="sub">مساعدك الذكي المصري. نزّله على موبايلك أو كمبيوترك، واستخدم نفس الحساب في كل مكان.</p>
+    <span class="ver" id="ver">النسخة 1.8</span>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h2>أندرويد</h2>
+      <div class="meta" id="apkMeta">ملف APK، حوالي 1.3 ميجا. أندرويد 8 أو أحدث.</div>
+      <ul><li>نزّل الملف وافتحه من الإشعارات أو من تطبيق الملفات.</li><li>هيسألك تسمح بالتثبيت من المتصفح، دي خطوة عادية لأي تطبيق من برّه المتجر.</li></ul>
+      <a class="btn" id="apk" href="https://github.com/momo1144-mo/thoth/releases/download/v1.8/Thoth-1.8.apk">نزّل نسخة أندرويد</a>
+    </div>
+    <div class="card">
+      <h2>ويندوز</h2>
+      <div class="meta" id="exeMeta">برنامج تثبيت، حوالي 75 ميجا. ويندوز 10 أو 11 (64 بت).</div>
+      <ul><li>شغّل الملف واتبع المعالج.</li><li>بيعمل اختصار على سطح المكتب وفي قايمة ابدأ، وفيه إلغاء تثبيت من إعدادات ويندوز.</li></ul>
+      <a class="btn" id="exe" href="https://github.com/momo1144-mo/thoth/releases/download/v1.8/Thoth-Setup-1.8.exe">نزّل نسخة ويندوز</a>
+    </div>
+  </div>
+
+  <section>
+    <h3>جديد في هذه النسخة</h3>
+    <ul id="log">
+      <li>تسجيل الدخول بحساب إيميل حقيقي مع رسالة تأكيد، ونفس الحساب على الموقع وأندرويد وويندوز.</li>
+      <li>تحسينات في شكل شاشة الكمبيوتر.</li>
+      <li>أسماء ملفات التحميل بقت بالنسخة.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h3>ملاحظات قبل التثبيت</h3>
+    <ul>
+      <li>أندرويد: لأن التطبيق مش على متجر Play، جوجل ممكن تعرض تحذير وقت التثبيت. ده بيحصل مع أي تطبيق من برّه المتجر. اللي بيقرر يكمل أو لأ هو أنت، ولو مش مرتاح استخدم نسخة الويب بدل التثبيت.</li>
+      <li>ويندوز: البرنامج مش موقّع برقم شهادة تجاري، فشاشة SmartScreen ممكن تقول إن الناشر غير معروف. نفس الكلام: كمّل لو واثق في المصدر، أو استخدم نسخة الويب.</li>
+      <li>آيفون: مفيش تطبيق للآيفون. افتح <a class="lnk" href="/thoth/">نسخة الويب</a> في Safari، اضغط زر المشاركة، واختار «إضافة إلى الشاشة الرئيسية».</li>
+      <li>النسخ دي لسه جديدة ومش متجرّبة على كل الأجهزة. لو حصلت مشكلة قول لمعز.</li>
+      <li>التطبيقين بيقولوا لك لما تنزل نسخة جديدة. تقدر ترجع لنفس الصفحة دي أي وقت تحمّل أحدث نسخة.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h3>النسخة على المتصفح</h3>
+    <div style="color:#d8d5cf;font-size:14.5px">من غير تثبيت: <a class="lnk" href="/thoth/">افتح تحوت على الويب</a>. بتتحدث لوحدها.</div>
+  </section>
+
+  <footer>صناعة وإنشاء <b>معز رامي</b></footer>
+</div>
+<script>
+(function(){
+  function mb(n){return (n/1048576).toFixed(n>5e6?0:1)}
+  fetch('https://api.github.com/repos/momo1144-mo/thoth/releases/latest',{headers:{Accept:'application/vnd.github+json'}})
+  .then(function(r){return r.ok?r.json():null}).then(function(j){
+    if(!j||!j.assets)return;
+    var apk=j.assets.find(function(a){return /\.apk$/i.test(a.name)}),exe=j.assets.find(function(a){return /\.exe$/i.test(a.name)});
+    var v=(j.tag_name||'').replace(/^v/,'');
+    if(v)document.getElementById('ver').textContent='النسخة '+v;
+    if(apk){document.getElementById('apk').href=apk.browser_download_url;document.getElementById('apkMeta').textContent='ملف APK، حوالي '+mb(apk.size)+' ميجا. أندرويد 8 أو أحدث.'}
+    if(exe){document.getElementById('exe').href=exe.browser_download_url;document.getElementById('exeMeta').textContent='برنامج تثبيت، حوالي '+mb(exe.size)+' ميجا. ويندوز 10 أو 11 (64 بت).'}
+    if(j.body){var lines=j.body.split('\n').map(function(s){return s.trim()}).filter(function(s){return s.indexOf('- ')===0});
+      if(lines.length){var ul=document.getElementById('log');ul.innerHTML='';lines.forEach(function(s){var li=document.createElement('li');li.textContent=s.slice(2);ul.appendChild(li)})}}
+  }).catch(function(){});
+})();
+</script>
+</body>
+</html>
