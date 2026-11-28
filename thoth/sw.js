@@ -1,6 +1,6 @@
-const CACHE='thoth-v220';
+const CACHE='thoth-v240';
 const FONTS=['amiri','tajawal'];
-const SHELL=['./','./index.html','./manifest.json','./fonts.css','./bg.jpg','./icon-192.png','./icon-512.png','./icon-180.png','./vendor/firebase-bundle.js'];
+const SHELL=['./','./index.html','./manifest.json','./fonts.css','./bg.jpg','./wall.png','./icon-192.png','./icon-512.png','./icon-180.png','./vendor/firebase-bundle.js'];
 self.addEventListener('install',e=>{e.waitUntil(
   caches.open(CACHE).then(async c=>{
     await c.addAll(SHELL);

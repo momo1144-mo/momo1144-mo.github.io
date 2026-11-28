@@ -7,7 +7,7 @@
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "version": "2.2",
+  "version": "2.4",
   "orientation": "portrait",
   "background_color": "#0a0805",
   "theme_color": "#151009",
