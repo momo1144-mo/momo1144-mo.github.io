@@ -765,6 +765,38 @@ async function fetchImageBlob(url){
     return{blob:await r.blob()};
   }catch(e){return{err:'net'}}
 }
+/* IMAGE SOURCES (v1.5, tested live Nov 28, ordered by quality):
+   1) FLUX.1-schnell on Hugging Face — keyless, CORS-open, NO watermark, best quality.
+      Anonymous ZeroGPU quota per IP can run out (SSE error event) → fall through.
+   2) Pollinations — LAST resort (watermarks free images, 1 image/45s per IP).
+   AI Horde was tested and excluded: anonymous queue was ~11 minutes. */
+async function genImageHF(prompt,w,h){
+  const base='https://black-forest-labs-flux-1-schnell.hf.space/gradio_api/call/infer';
+  const r=await fetch(base,{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({data:[prompt,0,true,w,h,4]})});
+  if(!r.ok)throw 0;
+  const j=await r.json();const ev=j&&j.event_id;if(!ev)throw 0;
+  const ctrl=new AbortController();const to=setTimeout(()=>ctrl.abort(),90000);
+  let rr;
+  try{rr=await fetch(base+'/'+ev,{signal:ctrl.signal})}finally{clearTimeout(to)}
+  if(!rr.ok)throw 0;
+  const sse=await rr.text();
+  if(/event:\s*error/.test(sse))throw 0;
+  const m=sse.match(/event:\s*complete\s*\ndata:\s*(\[[\s\S]*?\])\s*(?:\n|$)/);
+  if(!m)throw 0;
+  const data=JSON.parse(m[1]);
+  const fu=data[0]&&data[0].url;if(!fu)throw 0;
+  const ir=await fetch(fu);if(!ir.ok)throw 0;
+  return{blob:await ir.blob(),url:fu};
+}
+async function generateImage(prompt,w,h){
+  try{const g=await genImageHF(prompt,w,h);if(g&&g.blob&&g.blob.size>1000)return{blob:g.blob,src:'flux',url:g.url}}catch(e){}
+  const url=imgURL(prompt,w,h);
+  const got=await fetchImageBlob(url);
+  if(got.blob)return{blob:got.blob,src:'pollinations',url};
+  return{err:got.err||'net',secs:got.secs};
+}
+function imgExt(blob){return (blob.type||'').includes('webp')?'webp':'jpg'}
 const isImageReq=t=>/(ارسم|اعملي? صور|صور(ة|ه)? ل|رسمة|draw|generate (an? )?image|create (an? )?image|make (an? )?(image|picture))/i.test(t);
 async function sendChat(){
   const inp=$('#chatIn'),t=inp.value.trim();
@@ -814,13 +846,12 @@ async function sendChat(){
     let full=await enhanceImagePrompt(prompt);
     if(!full)full=prompt+', highly detailed, cinematic lighting';
     loader.querySelector('.lt').textContent='تحوت بيرسم';
-    const url=imgURL(full,1024,1024);
-    const got=await fetchImageBlob(url);
+    const got=await generateImage(full,1024,1024);
     loader.remove();
     if(got.err){addBubble('ai',got.err==='limit'?'تحوت واخد نفس 𓅃 الصور المجانية مسموح بواحدة كل ٤٥ ثانية. استنى '+got.secs+' ثانية واطلبها تاني.':'الصورة متعرفتش تترسم دلوقتي جرب تاني بعد شوية، الاتصال مش رايق.');return}
     const obj=URL.createObjectURL(got.blob);
     addBubble('ai','اتفضل يا باشا 𓇳',{type:'image',url:obj});
-    dbPut('media',{id:uid(),owner:me.user,type:'image',prompt,url,ts:Date.now()});
+    dbPut('media',{id:uid(),owner:me.user,type:'image',prompt,url:got.url||obj,ts:Date.now()});
     return;
   }
   try{
@@ -859,13 +890,69 @@ function pickSpeakVoice(){
   const ar=arVoices();
   return ar.find(v=>/ar[-_]EG/i.test(v.lang))||ar[0]||null;
 }
-function speak(text){
-  if(!('speechSynthesis'in window)){toast('المتصفح ده مش بيدعم النطق');return}
+/* ---------- ONLINE AI VOICE (v1.5) ----------
+   Moez's rule: the voice must come from an online AI service, NOT depend on a
+   voice installed on the phone. Verified live Nov 28: Pollinations' audio model
+   is gone from the free tier (404), StreamElements closed keyless access (401).
+   Working keyless option: Google's online Arabic TTS (neural MSA voice — reads
+   Egyptian text clearly but with a fusha accent; no Egyptian-dialect voice
+   exists keyless). Playback needs no CORS (plain <audio>); text is chunked to
+   ~180 chars per request. Device speech is the last-resort fallback only. */
+let ttsAudio=null,ttsSeq=0;
+function ttsChunks(text){
+  const clean=text.replace(/```[\s\S]*?```/g,' ').replace(/[\*_#`>]/g,' ').replace(/\s+/g,' ').trim();
+  const bits=clean.split(/(?<=[.!؟?,،؛:])|\n+/);const out=[];let cur='';
+  for(const b of bits){
+    if((cur+b).length>180){if(cur)out.push(cur);
+      while(b.length>180){out.push(b.slice(0,180));b=b.slice(180)}
+      cur=b;
+    }else cur+=b;
+  }
+  if(cur.trim())out.push(cur);
+  return out.filter(s=>s.trim().length);
+}
+function ttsURL(chunk){return 'https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=ar&q='+encodeURIComponent(chunk)}
+function stopTTS(){
+  ttsSeq++;
+  if(ttsAudio){try{ttsAudio.pause();ttsAudio.src=''}catch(e){}ttsAudio=null}
+  if('speechSynthesis'in window)speechSynthesis.cancel();
+  document.querySelectorAll('.wave.playing').forEach(w=>w.classList.remove('playing'));
+}
+function speakOnline(text,onstate){
+  const my=++ttsSeq;
+  const chunks=ttsChunks(text);
+  if(!chunks.length){onstate&&onstate(false);return false}
+  let i=0,failed=false;
+  const playNext=()=>{
+    if(my!==ttsSeq)return; // stopped
+    if(i>=chunks.length){onstate&&onstate(false);return}
+    const a=new Audio();ttsAudio=a;
+    a.src=ttsURL(chunks[i++]);
+    a.onended=()=>{if(my===ttsSeq)playNext()};
+    a.onerror=()=>{failed=true;if(my===ttsSeq)onstate&&onstate(false,'error')};
+    a.play().catch(()=>{failed=true;if(my===ttsSeq)onstate&&onstate(false,'error')});
+  };
+  onstate&&onstate(true);
+  playNext();
+  return true;
+}
+function speakDevice(text,onstate){
+  if(!('speechSynthesis'in window)){toast('المتصفح ده مش بيدعم النطق');onstate&&onstate(false,'error');return}
   speechSynthesis.cancel();
   const u=new SpeechSynthesisUtterance(text);
   const v=pickSpeakVoice();if(v)u.voice=v;
   u.lang=v?v.lang:'ar-EG';u.rate=+($('#vRate')?.value||1);u.pitch=+($('#vPitch')?.value||1);
+  u.onend=()=>onstate&&onstate(false);u.onerror=()=>onstate&&onstate(false);
+  onstate&&onstate(true);
   speechSynthesis.speak(u);
+}
+function speak(text,onstate){
+  stopTTS();
+  // online AI voice first; device voice only if the network path fails
+  speakOnline(text,(on,err)=>{
+    if(err){speakDevice(text,onstate);return}
+    onstate&&onstate(on);
+  });
 }
 function voiceGender(v){
   const n=(v.name||'').toLowerCase();
@@ -891,46 +978,63 @@ async function buildVoiceStudio(){
   const v=$('#view-voice');
   v.innerHTML=`
   <div class="panel">
-    <h2><span class="sym">𓅓</span> توليد صوت مصري</h2>
+    <h2><span class="sym">𓅓</span> توليد الصوت بالذكاء الاصطناعي</h2>
     <div class="field"><label>الكلام (بالعامية المصري عادي)</label>
       <textarea id="vText" rows="3" placeholder="مثال: أهلاً بيك يا صاحبي، عامل ايه النهارده؟"></textarea></div>
-    <div class="row">
-      <div class="field"><label>النوع</label>
-        <select id="vGender"><option value="any">أي صوت</option><option value="m">راجل</option><option value="f">ست</option></select></div>
-      <div class="field"><label>الصوت (من جهازك)</label><select id="vVoice"></select></div>
-    </div>
-    <div class="row">
-      <div class="field"><label>السرعة <span id="vRateV">1</span></label><input type="range" id="vRate" min="0.5" max="1.6" step="0.1" value="1"></div>
-      <div class="field"><label>حدة الصوت <span id="vPitchV">1</span></label><input type="range" id="vPitch" min="0.5" max="1.8" step="0.1" value="1"></div>
+    <div class="field"><label>مصدر الصوت</label>
+      <select id="vEngine">
+        <option value="online">تحوت أونلاين (صوت عربي AI — شغال من غير أي صوت على جهازك)</option>
+        <option value="device">صوت الجهاز (احتياطي، بدون نت)</option>
+      </select></div>
+    <div id="vDeviceOpts" class="hidden">
+      <div class="row">
+        <div class="field"><label>النوع</label>
+          <select id="vGender"><option value="any">أي صوت</option><option value="m">راجل</option><option value="f">ست</option></select></div>
+        <div class="field"><label>الصوت (من جهازك)</label><select id="vVoice"></select></div>
+      </div>
+      <div class="row">
+        <div class="field"><label>السرعة <span id="vRateV">1</span></label><input type="range" id="vRate" min="0.5" max="1.6" step="0.1" value="1"></div>
+        <div class="field"><label>حدة الصوت <span id="vPitchV">1</span></label><input type="range" id="vPitch" min="0.5" max="1.8" step="0.1" value="1"></div>
+      </div>
     </div>
     <div class="audio-player">
       <button class="play-btn" id="vPlay">▶</button>
+      <button class="play-btn" id="vStop" style="background:var(--glass);font-size:16px">■</button>
       <div class="wave" id="vWave">${'<i></i>'.repeat(24)}</div>
     </div>
     <div class="row" style="margin-top:12px">
-      <button class="btn-gold" id="vSpeak" style="flex:1">اسمع بصوت الجهاز</button>
+      <button class="btn-gold" id="vSpeak" style="flex:1">𓅓 اسمع بالذكاء الاصطناعي</button>
+      <button class="btn-ghost" id="vDl">↓ تحميل</button>
     </div>
-    <div class="hint">التشغيل بيستخدم أصوات العربي الموجودة على جهازك (ar-EG لو موجودة) وبيشتغل فوراً وبدون نت. تحميل ملف الصوت متاح في نسخة الأندرويد من تحوت.</div>
+    <div class="hint">الصوت الأونلاين بيتولد بالذكاء الاصطناعي على السيرفر ومش محتاج أي صوت متسطب على الموبايل — محتاج نت بس. نطقه عربي فصيح واضح بيقرا العامية المصري كويس، ومفيش صوت مصري خالص مجاني دلوقتي. لو النت فصل، تحوت بيتحول تلقائياً لصوت جهازك. التحميل بيفتح الصوت في تاب جديدة (للنصوص القصيرة).</div>
   </div>`;
   loadVoices();fillVoiceSelect();
+  $('#vEngine').onchange=e=>{
+    $('#vDeviceOpts').classList.toggle('hidden',e.target.value!=='device');
+    $('#vSpeak').textContent=e.target.value==='device'?'𓅓 اسمع بصوت الجهاز':'𓅓 اسمع بالذكاء الاصطناعي';
+  };
   $('#vGender').onchange=fillVoiceSelect;
   $('#vRate').oninput=e=>$('#vRateV').textContent=e.target.value;
   $('#vPitch').oninput=e=>$('#vPitchV').textContent=e.target.value;
   const setWave=on=>$('#vWave').classList.toggle('playing',on);
-  $('#vSpeak').onclick=()=>{
+  const say=()=>{
     const t=$('#vText').value.trim();if(!t){toast('اكتب كلام الأول');return}
-    if(!('speechSynthesis'in window)){toast('المتصفح ده مش بيدعم النطق');return}
-    speechSynthesis.cancel();
-    const u=new SpeechSynthesisUtterance(t);
-    const sel=$('#vVoice');const list=sel._list||arVoices();
-    const voice=list[+sel.value]||pickSpeakVoice();
-    if(voice)u.voice=voice;
-    u.lang=voice?voice.lang:'ar-EG';
-    u.rate=+$('#vRate').value;u.pitch=+$('#vPitch').value;
-    u.onend=()=>setWave(false);u.onerror=()=>setWave(false);
-    setWave(true);speechSynthesis.speak(u);
+    stopTTS();
+    if($('#vEngine').value==='device'){speakDevice(t,on=>setWave(on));return}
+    speakOnline(t,(on,err)=>{
+      if(err){toast('النت مش رايق — هشغل بصوت الجهاز');speakDevice(t,o=>setWave(o));return}
+      setWave(on);
+    });
   };
-  $('#vPlay').onclick=()=>$('#vSpeak').click();
+  $('#vSpeak').onclick=say;
+  $('#vPlay').onclick=say;
+  $('#vStop').onclick=()=>{stopTTS();setWave(false)};
+  $('#vDl').onclick=()=>{
+    const t=$('#vText').value.trim();if(!t){toast('اكتب كلام الأول');return}
+    const chunks=ttsChunks(t);
+    if(chunks.length>1){toast('التحميل للنصوص القصيرة — قسّم الكلام وحمّل على جزئين');return}
+    window.open(ttsURL(chunks[0]),'_blank');
+  };
 }
 
 /* ---------- TEXT STUDIO ---------- */
@@ -1004,15 +1108,14 @@ function buildImageStudio(){
     let full=await enhanceImagePrompt(p);
     if(!full)full=p+', highly detailed, cinematic lighting';
     loader.querySelector('.lt').textContent='تحوت بيرسم';
-    const url=imgURL(full,w,h);
-    const got=await fetchImageBlob(url);
+    const got=await generateImage(full,w,h);
     loader.remove();
     if(got.err){res.innerHTML=`<div class="empty">${got.err==='limit'?'تحوت واخد نفس 𓅃 الصور المجانية مسموح بواحدة كل ٤٥ ثانية. استنى '+got.secs+' ثانية وجرب تاني.':'الرسم محتاج نت جرب تاني بعد شوية'}</div>`;return}
     const obj=URL.createObjectURL(got.blob);
     res.innerHTML=`<div class="frame-gold" style="max-width:100%"><img src="${obj}" alt="${esc(p)}"></div>
       <button class="btn-gold" style="max-width:280px" id="iDl">↓ تحميل الصورة</button>`;
-    $('#iDl').onclick=()=>{const a=document.createElement('a');a.href=obj;a.download='thoth-image.jpg';a.click()};
-    dbPut('media',{id:uid(),owner:me.user,type:'image',prompt:p,url,ts:Date.now()});
+    $('#iDl').onclick=()=>{const a=document.createElement('a');a.href=obj;a.download='thoth-image.'+imgExt(got.blob);a.click()};
+    dbPut('media',{id:uid(),owner:me.user,type:'image',prompt:p,url:got.url||obj,ts:Date.now()});
   };
 }
 async function downloadURL(url,name){
