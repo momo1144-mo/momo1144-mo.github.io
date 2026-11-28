@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>تحوت — Thoth</title>
+<meta name="description" content="تحوت — مساعد ذكي مصري: محادثة، توليد صور، وأصوات مصرية. صناعة وإنشاء معز رامي">
+<meta name="theme-color" content="#0b1f4b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="تحوت">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --black:#08080a;
+  --coal:#101014;
+  --glass:rgba(255,255,255,.06);
+  --glass2:rgba(255,255,255,.1);
+  --line:rgba(255,255,255,.14);
+  --red:#ce1126;
+  --red2:#ff2d45;
+  --redd:#7a0a18;
+  --white:#f6f3ee;
+  --muted:#a9a49c;
+  --gold:#f3c04a; /* symbols/icons only */
+  --ink:#0b0b0d;
+  --danger:#ff5c5c;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  font-family:'Cairo',sans-serif;
+  background:var(--black);
+  color:var(--white);
+  min-height:100dvh;
+  display:flex;flex-direction:column;
+  overflow-x:hidden;
+}
+/* engraved temple wall, drifting slowly */
+body::before{
+  content:"";
+  position:fixed;inset:-60px;z-index:-2;pointer-events:none;
+  background:url('bg.jpg') center/cover no-repeat;
+  opacity:.5;
+  animation:drift 90s ease-in-out infinite alternate;
+}
+@keyframes drift{from{transform:translateY(0) scale(1.02)}to{transform:translateY(-46px) scale(1.07)}}
+body::after{
+  content:"";
+  position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:
+    radial-gradient(900px 500px at 85% -5%,rgba(206,17,38,.22),transparent 60%),
+    radial-gradient(700px 500px at 0% 105%,rgba(206,17,38,.14),transparent 55%),
+    linear-gradient(180deg,rgba(8,8,10,.82),rgba(8,8,10,.68) 40%,rgba(8,8,10,.9));
+}
+h1,h2,h3,.gold-title{
+  font-family:'Amiri',serif;
+  background:linear-gradient(160deg,#ffffff 20%,#d9d4cb 55%,#ffffff 90%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 2px 10px rgba(0,0,0,.6));
+}
+.sym{color:var(--gold)} /* gold is for symbols only */
+button{font-family:inherit;cursor:pointer}
+input,textarea,select{font-family:inherit}
+.hidden{display:none!important}
+::-webkit-scrollbar{width:8px}
+::-webkit-scrollbar-thumb{background:rgba(206,17,38,.5);border-radius:8px}
+::-webkit-scrollbar-track{background:transparent}
+
+/* flag stripe accent */
+.stripe{height:4px;background:linear-gradient(90deg,var(--red) 0 33.3%,var(--white) 33.3% 66.6%,#1a1a1e 66.6%);flex-shrink:0}
+
+/* ---------- header ---------- */
+.topwrap{position:sticky;top:0;z-index:20;background:rgba(8,8,10,.78);backdrop-filter:blur(16px)}
+header{
+  display:flex;align-items:center;gap:12px;
+  padding:12px 16px 10px;
+}
+header .logo{width:44px;height:44px;border-radius:13px;box-shadow:0 0 0 1px var(--line),0 4px 16px rgba(0,0,0,.6);animation:logoGlow 4s ease-in-out infinite}
+@keyframes logoGlow{0%,100%{box-shadow:0 0 0 1px var(--line),0 4px 16px rgba(0,0,0,.6)}50%{box-shadow:0 0 0 1px rgba(206,17,38,.6),0 4px 22px rgba(206,17,38,.35)}}
+header .brand{line-height:1.05}
+header .brand .ar{font-size:24px;font-weight:700}
+header .brand .en{font-size:10px;letter-spacing:5px;color:var(--muted);font-family:'Cairo'}
+header .spacer{flex:1}
+.header-btn{
+  background:var(--glass);border:1px solid var(--line);color:var(--white);
+  border-radius:12px;padding:7px 14px;font-size:13px;font-weight:600;
+  transition:all .2s;
+}
+.header-btn:active{background:var(--red);border-color:var(--red)}
+
+/* ---------- layout ---------- */
+main{flex:1;position:relative;z-index:1;display:flex;flex-direction:column;width:100%;max-width:860px;margin:0 auto;padding:0 14px}
+.topnav{
+  display:flex;gap:8px;padding:8px 14px 10px;
+}
+.topnav button{
+  flex:1;display:flex;align-items:center;justify-content:center;gap:6px;
+  background:var(--glass);border:1px solid var(--line);border-radius:14px;
+  color:var(--muted);padding:8px 4px;font-size:12px;font-weight:700;
+  transition:all .25s;white-space:nowrap;
+}
+.topnav button .ic{font-size:16px;color:var(--gold);transition:transform .25s}
+.topnav button.active{color:#fff;background:linear-gradient(160deg,var(--red),var(--redd));border-color:transparent;box-shadow:0 5px 14px rgba(206,17,38,.4)}
+.topnav button.active .ic{transform:scale(1.15)}
+.tab-view{flex:1;display:flex;flex-direction:column;min-height:0;padding:14px 0;animation:viewIn .35s ease both}
+@keyframes viewIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+footer{
+  text-align:center;padding:12px;font-size:12.5px;color:var(--muted);
+}
+footer b{color:var(--white);font-weight:700;text-shadow:0 0 12px rgba(206,17,38,.6)}
+
+/* ---------- auth ---------- */
+.auth-wrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 0}
+.auth-card{
+  width:100%;max-width:400px;overflow:hidden;
+  background:rgba(16,16,20,.72);border:1px solid var(--line);border-radius:26px;
+  padding:0 0 26px;backdrop-filter:blur(18px);
+  box-shadow:0 24px 60px rgba(0,0,0,.6);
+  animation:cardIn .5s cubic-bezier(.2,.9,.3,1.2) both;
+}
+@keyframes cardIn{from{opacity:0;transform:translateY(26px) scale(.96)}to{opacity:1;transform:none}}
+.auth-card .inner{padding:22px 22px 0}
+.auth-card .logo-big{width:92px;height:92px;border-radius:24px;margin:6px auto 12px;display:block;box-shadow:0 0 0 1px var(--line),0 10px 34px rgba(206,17,38,.35);animation:floaty 3.5s ease-in-out infinite}
+.auth-card h1{text-align:center;font-size:42px;margin-bottom:2px}
+.auth-card .sub{text-align:center;color:var(--muted);font-size:13px;margin-bottom:18px;line-height:1.9}
+.auth-tabs{display:flex;background:rgba(0,0,0,.45);border:1px solid var(--line);border-radius:14px;padding:4px;margin-bottom:16px}
+.auth-tabs button{flex:1;border:none;background:none;color:var(--muted);padding:9px;border-radius:10px;font-weight:700;font-size:14px;transition:all .25s}
+.auth-tabs button.active{background:linear-gradient(135deg,var(--red),var(--redd));color:#fff;box-shadow:0 4px 14px rgba(206,17,38,.45)}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px;font-weight:600}
+.field input,.field textarea,.field select{
+  width:100%;background:rgba(0,0,0,.5);border:1px solid var(--line);
+  border-radius:13px;padding:12px 14px;color:var(--white);font-size:15px;outline:none;
+  transition:border .2s,box-shadow .2s;
+}
+.field input:focus,.field textarea:focus,.field select:focus{border-color:var(--red);box-shadow:0 0 0 3px rgba(206,17,38,.22)}
+.btn-gold{
+  width:100%;border:none;border-radius:15px;padding:14px;
+  background:linear-gradient(135deg,var(--red2),var(--red) 45%,var(--redd));
+  color:#fff;font-weight:900;font-size:16px;letter-spacing:.3px;
+  box-shadow:0 8px 22px rgba(206,17,38,.4);
+  transition:transform .15s,box-shadow .2s;
+}
+.btn-gold:active{transform:translateY(2px) scale(.99);box-shadow:0 4px 12px rgba(206,17,38,.35)}
+.btn-ghost{
+  background:var(--glass);border:1px solid var(--line);color:var(--white);
+  border-radius:12px;padding:10px 15px;font-size:13px;font-weight:700;transition:all .2s;
+}
+.btn-ghost:active{border-color:var(--red)}
+.link-btn{background:none;border:none;color:var(--red2);font-size:13px;text-decoration:underline;padding:4px;font-weight:600}
+.otp-card{
+  background:linear-gradient(150deg,#ffffff,#efeae0);
+  color:var(--ink);border-radius:16px;padding:16px;text-align:center;margin:12px 0;
+  border:1px solid #fff;box-shadow:0 8px 24px rgba(0,0,0,.4);
+  border-top:4px solid var(--red);
+}
+.otp-card .code{font-size:32px;font-weight:900;letter-spacing:10px;font-family:'Cairo';color:var(--red)}
+.otp-card .note{font-size:11px;margin-top:5px;color:#55504a}
+.err{color:var(--danger);font-size:13px;min-height:18px;margin:4px 0}
+.ok{color:#7ee2a0;font-size:13px;min-height:18px;margin:4px 0}
+
+/* ---------- chat ---------- */
+.chat-scroll{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:12px;padding:6px 2px 12px;min-height:200px}
+.bubble{
+  max-width:86%;padding:13px 16px;
+  line-height:1.85;font-size:15px;position:relative;
+  animation:rise .4s cubic-bezier(.2,.9,.3,1.15) both;white-space:pre-wrap;word-break:break-word;
+}
+@keyframes rise{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:none}}
+.bubble.user{
+  align-self:flex-start;
+  background:linear-gradient(150deg,#ffffff,#ece7dd);color:var(--ink);
+  border-radius:20px 20px 20px 6px;
+  box-shadow:0 6px 18px rgba(0,0,0,.4);
+  border-bottom:3px solid var(--red);
+}
+.bubble.ai{
+  align-self:flex-end;
+  background:rgba(16,16,20,.82);
+  border:1px solid var(--line);
+  border-inline-start:3px solid var(--red);
+  border-radius:20px 20px 6px 20px;color:var(--white);
+  box-shadow:0 6px 18px rgba(0,0,0,.45);
+  backdrop-filter:blur(8px);
+}
+.bubble.ai::before{content:"𓂀";position:absolute;top:-12px;left:-9px;font-size:17px;color:var(--gold);text-shadow:0 0 10px rgba(243,192,74,.7)}
+.bubble .acts{display:flex;gap:6px;margin-top:9px}
+.bubble .acts button{background:var(--glass);border:1px solid var(--line);border-radius:9px;color:var(--white);font-size:12px;padding:4px 10px;transition:all .2s}
+.bubble .acts button:active{border-color:var(--red)}
+.bubble img.gen{width:100%;border-radius:10px;display:block}
+.frame-gold{
+  padding:7px;border-radius:18px;
+  background:linear-gradient(150deg,#fff 0%,#cfc9bd 25%,var(--red) 50%,#3a3a40 75%,#fff 100%);
+  box-shadow:0 10px 28px rgba(0,0,0,.55);
+  animation:frameIn .5s ease both;
+}
+@keyframes frameIn{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
+.frame-gold img{border-radius:12px}
+/* Eye of Horus loader */
+.horus{display:flex;align-items:center;gap:10px;align-self:flex-end;padding:11px 16px;
+  background:rgba(16,16,20,.85);border:1px solid var(--line);border-inline-start:3px solid var(--red);border-radius:20px 20px 6px 20px}
+.horus .eye{font-size:26px;color:var(--gold);animation:horusPulse 1.2s ease-in-out infinite}
+@keyframes horusPulse{0%,100%{opacity:.35;transform:scale(.88) rotate(-4deg);filter:drop-shadow(0 0 2px var(--gold))}50%{opacity:1;transform:scale(1.14) rotate(3deg);filter:drop-shadow(0 0 12px var(--gold))}}
+.horus .dots span{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--red2);margin-inline-start:4px;animation:blink 1s infinite}
+.horus .dots span:nth-child(2){animation-delay:.2s}.horus .dots span:nth-child(3){animation-delay:.4s}
+@keyframes blink{0%,100%{opacity:.2;transform:translateY(0)}50%{opacity:1;transform:translateY(-3px)}}
+.chat-input{display:flex;gap:9px;padding-top:10px}
+.chat-input textarea{
+  flex:1;resize:none;max-height:110px;min-height:50px;
+  background:rgba(0,0,0,.55);border:1px solid var(--line);border-radius:18px;
+  padding:13px 15px;color:var(--white);font-size:15px;outline:none;transition:border .2s,box-shadow .2s;
+}
+.chat-input textarea:focus{border-color:var(--red);box-shadow:0 0 0 3px rgba(206,17,38,.2)}
+.send-btn{
+  width:50px;height:50px;border:none;border-radius:16px;align-self:flex-end;
+  background:linear-gradient(135deg,var(--red2),var(--redd));color:#fff;
+  font-size:20px;box-shadow:0 6px 18px rgba(206,17,38,.45);
+  transition:transform .15s;
+  animation:sendPulse 2.6s ease-in-out infinite;
+}
+@keyframes sendPulse{0%,100%{box-shadow:0 6px 18px rgba(206,17,38,.45)}50%{box-shadow:0 6px 26px rgba(206,17,38,.75)}}
+.send-btn:active{transform:scale(.92)}
+.hint{font-size:12px;color:var(--muted);margin-top:7px;text-align:center;line-height:1.8}
+
+/* ---------- studio ---------- */
+.panel{
+  background:rgba(16,16,20,.72);border:1px solid var(--line);border-radius:22px;
+  padding:18px;backdrop-filter:blur(14px);margin-bottom:12px;
+  box-shadow:0 14px 36px rgba(0,0,0,.4);
+}
+.panel h2{font-size:23px;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.panel h2 .sym{font-size:24px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row>.field{flex:1;min-width:130px}
+.result-area{display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:6px}
+.result-area img{max-width:100%;max-height:420px;object-fit:contain}
+.audio-player{
+  width:100%;display:flex;align-items:center;gap:13px;
+  background:rgba(0,0,0,.5);border:1px solid var(--line);border-radius:18px;padding:13px 15px;
+}
+.play-btn{width:54px;height:54px;border:none;border-radius:50%;flex-shrink:0;
+  background:linear-gradient(135deg,var(--red2),var(--redd));color:#fff;font-size:22px;
+  box-shadow:0 0 20px rgba(206,17,38,.5);transition:transform .15s}
+.play-btn:active{transform:scale(.9)}
+.wave{flex:1;display:flex;align-items:center;gap:3px;height:40px;overflow:hidden}
+.wave i{flex:1;background:linear-gradient(180deg,var(--red2),var(--redd));border-radius:3px;height:18%;opacity:.5}
+.wave i:nth-child(4n){background:linear-gradient(180deg,#fff,#bdb7ac)}
+.wave.playing i{animation:wv 1s ease-in-out infinite}
+.wave.playing i:nth-child(3n){animation-delay:.15s}.wave.playing i:nth-child(3n+1){animation-delay:.3s}
+@keyframes wv{0%,100%{height:15%}50%{height:88%}}
+input[type=range]{width:100%;accent-color:var(--red)}
+
+/* ---------- history ---------- */
+.hist-item{
+  display:flex;align-items:center;gap:11px;
+  background:rgba(0,0,0,.4);border:1px solid var(--line);border-radius:16px;
+  padding:12px 14px;margin-bottom:9px;
+  animation:rise .3s ease both;
+}
+.hist-item .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
+.hist-item .d{font-size:11px;color:var(--muted)}
+.hist-item button{background:var(--glass);border:1px solid var(--line);border-radius:9px;color:var(--white);font-size:12px;padding:5px 9px}
+.hist-item img{width:56px;height:56px;object-fit:cover;border-radius:12px;border:1px solid var(--line)}
+.empty{text-align:center;color:var(--muted);padding:30px 0;font-size:14px}
+
+/* welcome */
+.welcome{text-align:center;padding:30px 10px}
+.welcome .logo-big{width:110px;height:110px;border-radius:30px;margin:0 auto 14px;display:block;box-shadow:0 0 0 1px var(--line),0 14px 44px rgba(206,17,38,.4);animation:floaty 3.5s ease-in-out infinite}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+.welcome h1{font-size:46px}
+.welcome p{color:var(--muted);margin-top:8px;font-size:14px;line-height:2}
+.sugg{display:flex;flex-wrap:wrap;gap:9px;justify-content:center;margin-top:18px}
+.sugg button{
+  background:var(--glass);border:1px solid var(--line);color:var(--white);
+  border-radius:22px;padding:9px 16px;font-size:13px;font-weight:600;
+  transition:all .2s;animation:rise .5s ease both;
+}
+.sugg button:nth-child(2){animation-delay:.08s}.sugg button:nth-child(3){animation-delay:.16s}.sugg button:nth-child(4){animation-delay:.24s}
+.sugg button:active{border-color:var(--red);background:rgba(206,17,38,.18)}
+.toast{
+  position:fixed;bottom:96px;left:50%;transform:translateX(-50%);
+  background:rgba(16,16,20,.95);border:1px solid var(--red);color:var(--white);
+  padding:11px 19px;border-radius:15px;font-size:14px;z-index:60;
+  box-shadow:0 10px 28px rgba(0,0,0,.6);animation:rise .3s ease both;max-width:88vw;text-align:center;
+}
+@media (max-width:520px){
+  .bubble{max-width:94%}
+  header .brand .en{display:none}
+}
+</style>
+</head>
+<body>
+
+<div class="topwrap">
+<header>
+  <img class="logo" src="icon-192.png" alt="تحوت">
+  <div class="brand">
+    <div class="ar gold-title">تحوت</div>
+    <div class="en">THOTH</div>
+  </div>
+  <div class="spacer"></div>
+  <button class="header-btn hidden" id="logoutBtn">خروج</button>
+</header>
+<div class="stripe"></div>
+<nav class="topnav hidden" id="topnav">
+  <button data-tab="chat" class="active"><span class="ic">𓂀</span>المحادثة</button>
+  <button data-tab="image"><span class="ic">𓇳</span>الصور</button>
+  <button data-tab="voice"><span class="ic">𓅓</span>الصوت المصري</button>
+  <button data-tab="history"><span class="ic">𓊖</span>السجل</button>
+</nav>
+</div>
+
+<main id="app"></main>
+
+<footer>صناعة وإنشاء <b>معز رامي</b> 𓂀</footer>
+
+<script>
+'use strict';
+/* ============================================================
+   تحوت — Thoth : مساعد مصري متعدد الوسائط، بدون أي مفاتيح API
+   كل حاجة شغالة من المتصفح مباشرة.
+   ============================================================ */
+
+const $ = s => document.querySelector(s);
+const app = $('#app');
+
+/* ---------- IndexedDB ---------- */
+const DB_NAME='thoth_db', DB_VER=1;
+let db;
+function openDB(){return new Promise((res,rej)=>{
+  const r=indexedDB.open(DB_NAME,DB_VER);
+  r.onupgradeneeded=e=>{
+    const d=e.target.result;
+    if(!d.objectStoreNames.contains('users')) d.createObjectStore('users',{keyPath:'email'});
+    if(!d.objectStoreNames.contains('otps')) d.createObjectStore('otps',{keyPath:'email'});
+    if(!d.objectStoreNames.contains('sessions')) d.createObjectStore('sessions',{keyPath:'id'});
+    if(!d.objectStoreNames.contains('messages')){const m=d.createObjectStore('messages',{keyPath:'id'});m.createIndex('sid','sid');}
+    if(!d.objectStoreNames.contains('media')) d.createObjectStore('media',{keyPath:'id'});
+  };
+  r.onsuccess=e=>{db=e.target.result;res(db)};
+  r.onerror=e=>rej(e);
+});}
+const tx=(st,mode)=>db.transaction(st,mode).objectStore(st);
+const dbPut=(st,v)=>new Promise((res,rej)=>{const q=tx(st,'readwrite').put(v);q.onsuccess=()=>res(v);q.onerror=e=>rej(e)});
+const dbGet=(st,k)=>new Promise((res,rej)=>{const q=tx(st,'readonly').get(k);q.onsuccess=()=>res(q.result);q.onerror=e=>rej(e)});
+const dbAll=st=>new Promise((res,rej)=>{const q=tx(st,'readonly').getAll();q.onsuccess=()=>res(q.result||[]);q.onerror=e=>rej(e)});
+const dbDel=(st,k)=>new Promise((res,rej)=>{const q=tx(st,'readwrite').delete(k);q.onsuccess=()=>res();q.onerror=e=>rej(e)});
+const dbByIndex=(st,idx,val)=>new Promise((res,rej)=>{const q=tx(st,'readonly').index(idx).getAll(val);q.onsuccess=()=>res(q.result||[]);q.onerror=e=>rej(e)});
+
+/* ---------- helpers ---------- */
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function sha256(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2600)}
+function fmtDate(ts){return new Date(ts).toLocaleString('ar-EG',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}
+
+/* ---------- state ---------- */
+let me=null;                 // current user record
+let currentSessionId=null;
+let voices=[];
+
+/* ---------- AUTH ---------- */
+function renderAuth(mode='login'){
+  $('#logoutBtn').classList.add('hidden');
+  $('#topnav').classList.add('hidden');
+  app.innerHTML=`
+  <div class="auth-wrap">
+    <div class="auth-card">
+      <div class="stripe"></div>
+      <div class="inner">
+      <img class="logo-big" src="icon-192.png" alt="تحوت">
+      <h1>تحوت</h1>
+      <div class="sub">مساعدك المصري الذكي — محادثة، صور، وصوت مصري.<br>من غير أي مفاتيح أو اشتراكات.</div>
+      <div class="auth-tabs">
+        <button id="tabLogin" class="${mode==='login'?'active':''}">دخول</button>
+        <button id="tabSignup" class="${mode==='signup'?'active':''}">حساب جديد</button>
+      </div>
+      <div id="authBody"></div>
+      </div>
+    </div>
+  </div>`;
+  $('#tabLogin').onclick=()=>renderAuth('login');
+  $('#tabSignup').onclick=()=>renderAuth('signup');
+  renderAuthForm(mode);
+}
+function renderAuthForm(mode){
+  const body=$('#authBody');
+  body.innerHTML=`
+    <div class="field"><label>الإيميل</label><input id="aEmail" type="email" inputmode="email" dir="ltr" placeholder="name@mail.com"></div>
+    <div class="field"><label>الباسورد</label><input id="aPass" type="password" dir="ltr" placeholder="••••••••"></div>
+    <div class="err" id="aErr"></div>
+    <button class="btn-gold" id="aGo">${mode==='login'?'ادخل':'اعمل الحساب'}</button>
+    ${mode==='login'?'<div style="text-align:center;margin-top:10px"><button class="link-btn" id="aForgot">نسيت الباسورد؟</button></div>':''}`;
+  $('#aGo').onclick=()=>startAuth(mode);
+  if(mode==='login')$('#aForgot').onclick=renderForgot;
+  body.querySelectorAll('input').forEach(i=>i.addEventListener('keydown',e=>{if(e.key==='Enter')startAuth(mode)}));
+}
+async function startAuth(mode){
+  const email=$('#aEmail').value.trim().toLowerCase(), pass=$('#aPass').value, err=$('#aErr');
+  err.textContent='';
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){err.textContent='اكتب إيميل صح';return}
+  if(pass.length<4){err.textContent='الباسورد ٤ حروف على الأقل';return}
+  const hash=await sha256(pass+'::'+email);
+  const existing=await dbGet('users',email);
+  if(mode==='signup'){
+    if(existing){err.textContent='الإيميل ده متسجل قبل كده، ادخل من تبويب دخول';return}
+    await dbPut('users',{email,hash,created:Date.now(),verified:false});
+  }else{
+    if(!existing){err.textContent='مفيش حساب بالإيميل ده على الجهاز ده';return}
+    if(existing.hash!==hash){err.textContent='الباسورد غلط';return}
+  }
+  issueOtp(email, mode==='signup'?'تأكيد الحساب':'تأكيد الدخول', async()=>{
+    const u=await dbGet('users',email);u.verified=true;await dbPut('users',u);
+    me=u;localStorage.setItem('thoth_session',email);
+    enterApp();
+  });
+}
+function issueOtp(email,purpose,onOk){
+  const code=String(Math.floor(100000+Math.random()*900000));
+  dbPut('otps',{email,code,exp:Date.now()+10*60*1000});
+  $('#authBody').innerHTML=`
+    <div class="otp-card">
+      <div>𓋹 كود التحقق (٦ أرقام)</div>
+      <div class="code" dir="ltr">${code}</div>
+      <div class="note">مفيش خدمة إيميل متوصلة، فالكود بيظهر هنا على الشاشة مباشرة — ${esc(purpose)}</div>
+    </div>
+    <div class="field"><label>اكتب الكود</label><input id="aOtp" inputmode="numeric" maxlength="6" dir="ltr" placeholder="••••••" style="text-align:center;letter-spacing:8px;font-size:20px"></div>
+    <div class="err" id="aErr"></div>
+    <button class="btn-gold" id="aVerify">تأكيد</button>
+    <div style="text-align:center;margin-top:8px"><button class="link-btn" id="aBack">رجوع</button></div>`;
+  $('#aVerify').onclick=async()=>{
+    const rec=await dbGet('otps',email);
+    if(!rec||rec.exp<Date.now()){$('#aErr').textContent='الكود خلص وقته، ارجع وحاول تاني';return}
+    if($('#aOtp').value.trim()!==rec.code){$('#aErr').textContent='الكود غلط';return}
+    await dbDel('otps',email);onOk();
+  };
+  $('#aOtp').addEventListener('keydown',e=>{if(e.key==='Enter')$('#aVerify').click()});
+  $('#aBack').onclick=()=>renderAuth('login');
+  $('#aOtp').focus();
+}
+function renderForgot(){
+  $('#authBody').innerHTML=`
+    <div class="field"><label>الإيميل</label><input id="aEmail" type="email" dir="ltr"></div>
+    <div class="err" id="aErr"></div>
+    <button class="btn-gold" id="aSend">ابعت كود الاسترجاع</button>
+    <div style="text-align:center;margin-top:8px"><button class="link-btn" id="aBack">رجوع</button></div>`;
+  $('#aBack').onclick=()=>renderAuth('login');
+  $('#aSend').onclick=async()=>{
+    const email=$('#aEmail').value.trim().toLowerCase();
+    const u=await dbGet('users',email);
+    if(!u){$('#aErr').textContent='مفيش حساب بالإيميل ده على الجهاز ده';return}
+    issueOtp(email,'استرجاع الباسورد',()=>{
+      $('#authBody').innerHTML=`
+        <div class="field"><label>الباسورد الجديد</label><input id="aPass" type="password" dir="ltr"></div>
+        <div class="err" id="aErr"></div>
+        <button class="btn-gold" id="aSet">حفظ</button>`;
+      $('#aSet').onclick=async()=>{
+        const p=$('#aPass').value;if(p.length<4){$('#aErr').textContent='٤ حروف على الأقل';return}
+        u.hash=await sha256(p+'::'+email);await dbPut('users',u);
+        toast('اتغيرت ✅ ادخل بالباسورد الجديد');renderAuth('login');
+      };
+    });
+  };
+}
+
+/* ---------- app shell ---------- */
+function enterApp(){
+  $('#logoutBtn').classList.remove('hidden');
+  app.innerHTML=`
+    <section id="view-chat" class="tab-view"></section>
+    <section id="view-image" class="tab-view hidden"></section>
+    <section id="view-voice" class="tab-view hidden"></section>
+    <section id="view-history" class="tab-view hidden"></section>`;
+  $('#topnav').classList.remove('hidden');
+  document.querySelectorAll('.topnav button').forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));
+  $('#logoutBtn').onclick=()=>{localStorage.removeItem('thoth_session');me=null;renderAuth('login')};
+  buildChat();buildImageStudio();buildVoiceStudio();
+  switchTab('chat');
+}
+function switchTab(t){
+  document.querySelectorAll('.topnav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));
+  ['chat','image','voice','history'].forEach(v=>$('#view-'+v).classList.toggle('hidden',v!==t));
+  if(t==='history')renderHistory();
+}
+
+/* ---------- CHAT ---------- */
+const SYS='انت "تحوت"، مساعد ذكي بيتكلم بالعامية المصرية الطبيعية الودودة. ردودك مختصرة ومفيدة وبالعامية المصري (زي "تمام"، "يا باشا"، "عامل ايه"). ممنوع تذكر اسم أي نموذج أو شركة تقنية، انت تحوت وبس. لو حد سألك مين عملك قول: معز رامي. ساعد في الدراسة والمعلومات العامة والكتابة والأفكار.';
+async function buildChat(){
+  const v=$('#view-chat');
+  v.innerHTML=`<div class="chat-scroll" id="chatScroll"></div>
+    <div class="chat-input">
+      <textarea id="chatIn" rows="1" placeholder="اكتب لتحوت… (أو قول: ارسم بقرة فرعونية 😄)"></textarea>
+      <button class="send-btn" id="chatSend">➤</button>
+    </div>
+    <div class="hint">جرّب: «ارسم تمثال دهبي» • «لخصلي درس الحضارة المصرية» • «احكيلي نكتة»</div>`;
+  $('#chatSend').onclick=sendChat;
+  $('#chatIn').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendChat()}});
+  // load or create session
+  const sessions=(await dbAll('sessions')).filter(s=>s.owner===me.email).sort((a,b)=>b.updated-a.updated);
+  if(sessions.length){currentSessionId=sessions[0].id;await paintHistory();}
+  else showWelcome();
+}
+function showWelcome(){
+  const s=$('#chatScroll');
+  s.innerHTML=`<div class="welcome">
+    <img class="logo-big" src="icon-192.png" alt="تحوت">
+    <h1>تحوت</h1>
+    <p>أهلاً بيك يا ${esc((me.email||'').split('@')[0])} 👋<br>اسألني أي حاجة بالعامية، أو اطلب صورة، أو اسمع أي كلام بصوت مصري.</p>
+    <div class="sugg">
+      <button data-q="عامل ايه يا تحوت؟ عرفني بنفسك">مين انت يا تحوت؟</button>
+      <button data-q="ارسم تمثال دهبي لتحوت إله الحكمة">🎨 ارسم تمثال دهبي</button>
+      <button data-q="اشرحلي درس قديم عن الحضارة المصرية في ٥ سطور">📚 لخصلي درس</button>
+      <button data-q="احكيلي نكتة مصرية">😄 احكيلي نكتة</button>
+    </div></div>`;
+  s.querySelectorAll('.sugg button').forEach(b=>b.onclick=()=>{$('#chatIn').value=b.dataset.q;sendChat()});
+}
+async function paintHistory(){
+  const s=$('#chatScroll');s.innerHTML='';
+  const msgs=(await dbByIndex('messages','sid',currentSessionId)).sort((a,b)=>a.ts-b.ts);
+  if(!msgs.length){showWelcome();return}
+  msgs.forEach(m=>addBubble(m.role,m.text,m.media,false));
+  s.scrollTop=s.scrollHeight;
+}
+async function ensureSession(firstText){
+  if(currentSessionId)return;
+  currentSessionId=uid();
+  await dbPut('sessions',{id:currentSessionId,owner:me.email,title:firstText.slice(0,40),created:Date.now(),updated:Date.now()});
+}
+function addBubble(role,text,media,save=true){
+  const s=$('#chatScroll');
+  const w=s.querySelector('.welcome');if(w)w.remove();
+  const b=document.createElement('div');
+  b.className='bubble '+(role==='user'?'user':'ai');
+  if(media&&media.type==='image'){
+    b.innerHTML=`<div class="frame-gold"><img class="gen" src="${esc(media.url)}" alt="صورة من تحوت"></div>`;
+    if(text)b.insertAdjacentHTML('afterbegin',`<div style="margin-bottom:8px">${esc(text)}</div>`);
+    const acts=document.createElement('div');acts.className='acts';
+    acts.innerHTML=`<button data-a="dl">⬇ تحميل الصورة</button>`;
+    acts.querySelector('[data-a=dl]').onclick=()=>downloadURL(media.url,'thoth-image.png');
+    b.appendChild(acts);
+  }else{
+    b.textContent=text;
+    if(role==='ai'){
+      const acts=document.createElement('div');acts.className='acts';
+      acts.innerHTML=`<button data-a="speak">🔊 اسمعها</button><button data-a="copy">📋 انسخ</button>`;
+      acts.querySelector('[data-a=speak]').onclick=()=>speak(text);
+      acts.querySelector('[data-a=copy]').onclick=()=>{navigator.clipboard?.writeText(text);toast('اتنسخت ✅')};
+      b.appendChild(acts);
+    }
+  }
+  s.appendChild(b);s.scrollTop=s.scrollHeight;
+  if(save&&currentSessionId)dbPut('messages',{id:uid(),sid:currentSessionId,role,text:text||'',media:media||null,ts:Date.now()})
+    .then(()=>dbGet('sessions',currentSessionId)).then(ses=>{if(ses){ses.updated=Date.now();dbPut('sessions',ses)}});
+  return b;
+}
+function showLoader(where){
+  const l=document.createElement('div');l.className='horus';
+  l.innerHTML=`<span class="eye">𓂀</span><span>تحوت بيفكر</span><span class="dots"><span></span><span></span><span></span></span>`;
+  where.appendChild(l);where.scrollTop=where.scrollHeight;return l;
+}
+const isImageReq=t=>/(ارسم|اعملي? صور|صور(ة|ه)? ل|رسمة|draw|generate (an? )?image|create (an? )?image|make (an? )?(image|picture))/i.test(t);
+async function sendChat(){
+  const inp=$('#chatIn'),t=inp.value.trim();
+  if(!t)return;inp.value='';
+  await ensureSession(t);
+  addBubble('user',t);
+  const scroll=$('#chatScroll');
+  const loader=showLoader(scroll);
+  if(isImageReq(t)){
+    const prompt=t.replace(/^(ارسم|اعمل صورة|اعملي صورة|صورة|صوره|رسمة|draw|generate (an )?image of|create (an )?image of|make (an )?(image|picture) of)[:\s]*/i,'')||t;
+    const url=`https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}?width=1024&height=1024&seed=${Math.floor(Math.random()*1e6)}&nologo=true`;
+    const img=new Image();
+    img.onload=()=>{loader.remove();addBubble('ai','اتفضل يا باشا 🎨',{type:'image',url});
+      dbPut('media',{id:uid(),owner:me.email,type:'image',prompt,url,ts:Date.now()});};
+    img.onerror=()=>{loader.remove();addBubble('ai','الصورة متعرفتش تترسم دلوقتي 😅 جرب تاني بعد شوية، الاتصال مش رايق.')};
+    img.src=url;
+    return;
+  }
+  try{
+    const hist=(await dbByIndex('messages','sid',currentSessionId)).sort((a,b)=>a.ts-b.ts).slice(-10)
+      .map(m=>({role:m.role==='ai'?'assistant':'user',content:m.text})).filter(m=>m.content);
+    const r=await fetch('https://text.pollinations.ai/',{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({messages:[{role:'system',content:SYS},...hist]})
+    });
+    if(!r.ok)throw 0;
+    let ans=(await r.text()).trim();
+    loader.remove();
+    if(/^Free limit reached/i.test(ans))ans='تحوت واخد نفس 😅 استنى حوالي دقيقة وابعتلي تاني.';
+    addBubble('ai',ans||'معلش، مخي وقف ثانية 😅 اسألني تاني.');
+  }catch(e){
+    loader.remove();
+    addBubble('ai','النت مش رايق معايا دلوقتي 😅 المحادثة محتاجة اتصال بالإنترنت — جرب تاني بعد شوية.');
+  }
+}
+
+/* ---------- TTS (Web Speech) ---------- */
+function loadVoices(){
+  voices=speechSynthesis?speechSynthesis.getVoices():[];
+  if(!voices.length&&speechSynthesis)speechSynthesis.onvoiceschanged=()=>{voices=speechSynthesis.getVoices();fillVoiceSelect()};
+}
+function arVoices(){return voices.filter(v=>/^ar([-_]|$)/i.test(v.lang))}
+function pickSpeakVoice(){
+  const ar=arVoices();
+  return ar.find(v=>/ar[-_]EG/i.test(v.lang))||ar[0]||null;
+}
+function speak(text){
+  if(!('speechSynthesis'in window)){toast('المتصفح ده مش بيدعم النطق');return}
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text);
+  const v=pickSpeakVoice();if(v)u.voice=v;
+  u.lang=v?v.lang:'ar-EG';u.rate=+($('#vRate')?.value||1);u.pitch=+($('#vPitch')?.value||1);
+  speechSynthesis.speak(u);
+}
+function voiceGender(v){
+  const n=(v.name||'').toLowerCase();
+  if(/female|hoda|salma|laila|zariyah|hamed female|woman|amina|zariyeh|نايسة|أنثى/.test(n))return'f';
+  if(/male|hamed|naayf|tarik|maged|man|رجل|ذكر/.test(n))return'm';
+  return'?';
+}
+function fillVoiceSelect(){
+  const sel=$('#vVoice');if(!sel)return;
+  const g=$('#vGender')?.value||'any';
+  let list=arVoices();
+  if(g!=='any')list=list.filter(v=>voiceGender(v)===g||voiceGender(v)==='?');
+  sel.innerHTML='';
+  if(!list.length){sel.innerHTML='<option value="">مفيش صوت عربي على الجهاز ده</option>';return}
+  list.forEach((v,i)=>{
+    const o=document.createElement('option');o.value=i;o.textContent=v.name+(v.lang?` (${v.lang})`:'');
+    if(/ar[-_]EG/i.test(v.lang))o.selected=true;
+    sel.appendChild(o);
+  });
+  sel._list=list;
+}
+async function buildVoiceStudio(){
+  const v=$('#view-voice');
+  v.innerHTML=`
+  <div class="panel">
+    <h2><span class="sym">𓅓</span> توليد صوت مصري</h2>
+    <div class="field"><label>الكلام (بالعامية المصري عادي)</label>
+      <textarea id="vText" rows="3" placeholder="مثال: أهلاً بيك يا صاحبي، عامل ايه النهارده؟"></textarea></div>
+    <div class="row">
+      <div class="field"><label>النوع</label>
+        <select id="vGender"><option value="any">أي صوت</option><option value="m">راجل</option><option value="f">ست</option></select></div>
+      <div class="field"><label>الصوت (من جهازك)</label><select id="vVoice"></select></div>
+    </div>
+    <div class="row">
+      <div class="field"><label>السرعة <span id="vRateV">1</span></label><input type="range" id="vRate" min="0.5" max="1.6" step="0.1" value="1"></div>
+      <div class="field"><label>حدة الصوت <span id="vPitchV">1</span></label><input type="range" id="vPitch" min="0.5" max="1.8" step="0.1" value="1"></div>
+    </div>
+    <div class="audio-player">
+      <button class="play-btn" id="vPlay">▶</button>
+      <div class="wave" id="vWave">${'<i></i>'.repeat(24)}</div>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <button class="btn-gold" id="vSpeak" style="flex:1">🔊 اسمع بصوت الجهاز</button>
+    </div>
+    <div class="hint">التشغيل بيستخدم أصوات العربي الموجودة على جهازك (ar-EG لو موجودة) وبيشتغل فوراً وبدون نت. تحميل ملف الصوت متاح في نسخة الأندرويد من تحوت.</div>
+  </div>`;
+  loadVoices();fillVoiceSelect();
+  $('#vGender').onchange=fillVoiceSelect;
+  $('#vRate').oninput=e=>$('#vRateV').textContent=e.target.value;
+  $('#vPitch').oninput=e=>$('#vPitchV').textContent=e.target.value;
+  const setWave=on=>$('#vWave').classList.toggle('playing',on);
+  $('#vSpeak').onclick=()=>{
+    const t=$('#vText').value.trim();if(!t){toast('اكتب كلام الأول');return}
+    if(!('speechSynthesis'in window)){toast('المتصفح ده مش بيدعم النطق');return}
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(t);
+    const sel=$('#vVoice');const list=sel._list||arVoices();
+    const voice=list[+sel.value]||pickSpeakVoice();
+    if(voice)u.voice=voice;
+    u.lang=voice?voice.lang:'ar-EG';
+    u.rate=+$('#vRate').value;u.pitch=+$('#vPitch').value;
+    u.onend=()=>setWave(false);u.onerror=()=>setWave(false);
+    setWave(true);speechSynthesis.speak(u);
+  };
+  $('#vPlay').onclick=()=>$('#vSpeak').click();
+}
+
+/* ---------- IMAGE STUDIO ---------- */
+function buildImageStudio(){
+  const v=$('#view-image');
+  v.innerHTML=`
+  <div class="panel">
+    <h2><span class="sym">𓇳</span> توليد الصور</h2>
+    <div class="field"><label>اوصف الصورة</label>
+      <textarea id="iPrompt" rows="2" placeholder="مثال: تمثال دهبي لتحوت إله الحكمة وسط معبد فرعوني بالليل"></textarea></div>
+    <div class="row">
+      <div class="field"><label>المقاس</label>
+        <select id="iSize">
+          <option value="1024x1024">مربع</option>
+          <option value="1280x720">عرضي</option>
+          <option value="720x1280">طولي</option>
+        </select></div>
+      <div class="field"><label>&nbsp;</label>
+        <button class="btn-gold" id="iGo">✨ ارسم يا تحوت</button></div>
+    </div>
+    <div class="result-area" id="iResult"></div>
+  </div>`;
+  $('#iGo').onclick=()=>{
+    const p=$('#iPrompt').value.trim();if(!p){toast('اوصف الصورة الأول');return}
+    const [w,h]=$('#iSize').value.split('x');
+    const res=$('#iResult');res.innerHTML='';
+    const loader=showLoader(res);loader.querySelector('span:nth-child(2)').textContent='تحوت بيرسم';
+    const url=`https://image.pollinations.ai/prompt/${encodeURIComponent(p)}?width=${w}&height=${h}&seed=${Math.floor(Math.random()*1e6)}&nologo=true`;
+    const img=new Image();
+    img.onload=()=>{
+      loader.remove();
+      res.innerHTML=`<div class="frame-gold" style="max-width:100%"><img src="${url}" alt="${esc(p)}"></div>
+        <button class="btn-gold" style="max-width:280px" id="iDl">⬇ تحميل الصورة</button>`;
+      $('#iDl').onclick=()=>downloadURL(url,'thoth-image.png');
+      dbPut('media',{id:uid(),owner:me.email,type:'image',prompt:p,url,ts:Date.now()});
+    };
+    img.onerror=()=>{loader.remove();res.innerHTML='<div class="empty">الرسم محتاج نت 😅 جرب تاني بعد شوية</div>'};
+    img.src=url;
+  };
+}
+async function downloadURL(url,name){
+  try{
+    const r=await fetch(url);const blob=await r.blob();
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+  }catch(e){window.open(url,'_blank')}
+}
+
+/* ---------- HISTORY ---------- */
+async function renderHistory(){
+  const v=$('#view-history');
+  const sessions=(await dbAll('sessions')).filter(s=>s.owner===me.email).sort((a,b)=>b.updated-a.updated);
+  const media=(await dbAll('media')).filter(m=>m.owner===me.email).sort((a,b)=>b.ts-a.ts);
+  v.innerHTML=`
+  <div class="panel">
+    <h2><span class="sym">𓊖</span> المحادثات</h2>
+    <div style="margin-bottom:12px"><button class="btn-ghost" id="hNew">＋ محادثة جديدة</button></div>
+    <div id="hChats">${sessions.length?'':'<div class="empty">لسه مفيش محادثات</div>'}</div>
+  </div>
+  <div class="panel">
+    <h2><span class="sym">𓇳</span> الصور والصوتيات</h2>
+    <div id="hMedia">${media.length?'':'<div class="empty">لسه مفيش حاجة متولدة</div>'}</div>
+  </div>
+  <div class="panel">
+    <h2><span class="sym">𓂀</span> عن تحوت</h2>
+    <p style="line-height:2;font-size:14px;color:var(--text)">
+      تحوت — مساعد مصري ذكي: محادثة بالعامية، توليد صور، وأصوات مصرية، وكل ده بيشتغل من غير أي مفاتيح API.<br>
+      على الأيفون: افتح الصفحة في سفاري ← زرار المشاركة ← «Add to Home Screen» ويبقى عندك زي التطبيق.<br><br>
+      <b class="gold-title" style="font-size:18px">صناعة وإنشاء معز رامي</b>
+    </p>
+  </div>`;
+  $('#hNew').onclick=()=>{currentSessionId=null;switchTab('chat');showWelcome()};
+  const hc=$('#hChats');
+  sessions.forEach(s=>{
+    const it=document.createElement('div');it.className='hist-item';
+    it.innerHTML=`<div style="flex:1;min-width:0"><div class="t">${esc(s.title)}</div><div class="d">${fmtDate(s.updated)}</div></div>
+      <button data-a="open">افتح</button><button data-a="ren">✏️</button><button data-a="dl">⬇</button><button data-a="del">🗑</button>`;
+    it.querySelector('[data-a=open]').onclick=async()=>{currentSessionId=s.id;switchTab('chat');await paintHistory()};
+    it.querySelector('[data-a=ren]').onclick=async()=>{const t=prompt('اسم المحادثة:',s.title);if(t){s.title=t;await dbPut('sessions',s);renderHistory()}};
+    it.querySelector('[data-a=dl]').onclick=async()=>{
+      const msgs=(await dbByIndex('messages','sid',s.id)).sort((a,b)=>a.ts-b.ts);
+      const txt=msgs.map(m=>`${m.role==='user'?'أنا':'تحوت'}: ${m.text}`).join('\n\n');
+      const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/plain'}));a.download='thoth-chat.txt';a.click();
+    };
+    it.querySelector('[data-a=del]').onclick=async()=>{
+      if(!confirm('تمسح المحادثة دي؟'))return;
+      (await dbByIndex('messages','sid',s.id)).forEach(m=>dbDel('messages',m.id));
+      await dbDel('sessions',s.id);
+      if(currentSessionId===s.id)currentSessionId=null;
+      renderHistory();
+    };
+    hc.appendChild(it);
+  });
+  const hm=$('#hMedia');
+  media.forEach(m=>{
+    const it=document.createElement('div');it.className='hist-item';
+    it.innerHTML=`${m.type==='image'&&m.url?`<img src="${esc(m.url)}" alt="">`:'<div style="font-size:28px">🎙</div>'}
+      <div style="flex:1;min-width:0"><div class="t">${esc(m.prompt||'')}</div><div class="d">${m.type==='image'?'صورة':'صوت'} • ${fmtDate(m.ts)}</div></div>
+      ${m.url?'<button data-a="dl">⬇</button>':''}<button data-a="del">🗑</button>`;
+    const dl=it.querySelector('[data-a=dl]');if(dl)dl.onclick=()=>downloadURL(m.url,'thoth-'+m.type+'.png');
+    it.querySelector('[data-a=del]').onclick=async()=>{await dbDel('media',m.id);renderHistory()};
+    hm.appendChild(it);
+  });
+}
+
+/* ---------- boot ---------- */
+(async function boot(){
+  await openDB();
+  const email=localStorage.getItem('thoth_session');
+  if(email){const u=await dbGet('users',email);if(u&&u.verified){me=u;enterApp();return}}
+  renderAuth('login');
+  if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+})();
+</script>
+</body>
+</html>
