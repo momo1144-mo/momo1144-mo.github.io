@@ -136,7 +136,7 @@ header .spacer{flex:1}
   #drawer{transform:none}
   .backdrop{display:none!important}
   #menuBtn{display:none!important}
-  body{padding-right:264px}
+  body.app-on{padding-right:264px}
 }
 /* ---------- layout ---------- */
 main{flex:1;position:relative;z-index:1;display:flex;flex-direction:column;width:100%;max-width:860px;margin:0 auto;padding:0 14px}
@@ -151,6 +151,7 @@ footer b{color:var(--white);font-weight:700;text-shadow:0 0 12px rgba(206,17,38,
 .auth-wrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 0;width:100%}
 .auth-hero{display:none}
 @media (min-width:900px){
+  body:not(.app-on) main{max-width:1150px}
   .auth-wrap{display:grid;grid-template-columns:1.15fr 1fr;gap:0;max-width:1150px;margin:0 auto;padding:44px 28px;align-items:stretch}
   .auth-hero{display:flex;flex-direction:column;justify-content:center;position:relative;overflow:hidden;padding:52px 56px;
     border:1px solid var(--line);border-inline-end:none;border-radius:0 28px 28px 0;
@@ -168,7 +169,7 @@ footer b{color:var(--white);font-weight:700;text-shadow:0 0 12px rgba(206,17,38,
   .auth-hero .cr b{color:var(--white)}
   .auth-wrap .auth-card{width:auto;max-width:none;border-radius:28px 0 0 28px;border-inline-start:none}
   .auth-wrap .auth-card .inner{padding:34px 34px 0;display:flex;flex-direction:column;justify-content:center;min-height:560px}
-  .auth-wrap .auth-card .logo-big,.auth-wrap .auth-card>h1,.auth-wrap .auth-card .sub{display:none}
+  .auth-wrap .auth-card .logo-big,.auth-wrap .auth-card .inner>h1,.auth-wrap .auth-card .inner>.sub{display:none}
 }
 .auth-card{
   width:100%;max-width:400px;overflow:hidden;
@@ -178,6 +179,7 @@ footer b{color:var(--white);font-weight:700;text-shadow:0 0 12px rgba(206,17,38,
   animation:cardIn .5s cubic-bezier(.2,.9,.3,1.2) both;
 }
 @keyframes cardIn{from{opacity:0;transform:translateY(26px) scale(.96)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .auth-card .inner{padding:22px 22px 0}
 .auth-card .logo-big{width:92px;height:92px;border-radius:24px;margin:6px auto 12px;display:block;box-shadow:0 0 0 1px var(--line),0 10px 34px rgba(206,17,38,.35);animation:floaty 3.5s ease-in-out infinite}
 .auth-card h1{text-align:center;font-size:42px;margin-bottom:2px;font-family:'Amiri',serif}
@@ -446,35 +448,43 @@ let currentSessionId=null;
 let voices=[];
 
 /* ---------- AUTH ---------- */
-/* ---------- FIREBASE AUTH (optional, v1.7) ----------
-   Moez now wants real email accounts with verification. He owns the Firebase
-   project: when the web config arrives, paste it into FIREBASE_CONFIG and the
-   app switches from device-local accounts to Firebase email/password auth.
-   Verification method: email LINK (sendEmailVerification) — free on Spark.
-   A "real 6-digit code" would need Cloud Functions (paid Blaze plan), so the
-   link method is used; tell Moez this is the free option.
-   While FIREBASE_CONFIG is null, everything below is dormant and the
-   device-local username/password auth stays in charge. */
-const FIREBASE_CONFIG=null;
-/* Paste Moez's web config here, e.g.:
-const FIREBASE_CONFIG={apiKey:'…',authDomain:'thoth-xxx.firebaseapp.com',projectId:'thoth-xxx',appId:'1:…:web:…'};
-*/
+/* ---------- FIREBASE AUTH (v1.8) ----------
+   Real email accounts with verification via Moez's Firebase project
+   ("Egypt Chat AI"). Email/password sign-in + verification LINK
+   (sendEmailVerification) — free on Spark; no popup/redirect flows, so the
+   same build works on the site, the APK (https://thoth.local) and the exe
+   (file://). The SDK is bundled locally in vendor/firebase-bundle.js so
+   nothing depends on a CDN. Accounts are shared with the existing project:
+   emails already registered there get "already in use, log in instead". */
+const FIREBASE_CONFIG={
+  apiKey:"AIzaSyCO0pnGk2bS1GzEqYdBMdTuLPiEnhIEWPU",
+  authDomain:"egypt-chat-ai.firebaseapp.com",
+  projectId:"egypt-chat-ai",
+  storageBucket:"egypt-chat-ai.firebasestorage.app",
+  messagingSenderId:"668858027196",
+  appId:"1:668858027196:web:77f2923ab0dce04239d4b9",
+  measurementId:"G-4VGYNPEHZ5"
+};
 let _fb=null;
+function loadFbSdk(){
+  if(window.FBS)return Promise.resolve();
+  return new Promise((res,rej)=>{const s=document.createElement('script');
+    s.src='vendor/firebase-bundle.js';s.onload=res;s.onerror=()=>rej(new Error('sdk-load'));
+    document.head.appendChild(s)});
+}
 async function fbInit(){
   if(!FIREBASE_CONFIG)return null;
   if(_fb)return _fb;
-  const [{initializeApp},auth]=await Promise.all([
-    import('https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js'),
-    import('https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js')]);
-  const a=getAuth(initializeApp(FIREBASE_CONFIG));
+  await loadFbSdk();
+  const a=FBS.getAuth(FBS.initializeApp(FIREBASE_CONFIG));
   _fb={a,
-    onState:auth.onAuthStateChanged,
-    signUp:auth.createUserWithEmailAndPassword,
-    signIn:auth.signInWithEmailAndPassword,
-    verify:auth.sendEmailVerification,
-    reset:auth.sendPasswordResetEmail,
-    profile:auth.updateProfile,
-    out:auth.signOut};
+    onState:FBS.onAuthStateChanged,
+    signUp:FBS.createUserWithEmailAndPassword,
+    signIn:FBS.signInWithEmailAndPassword,
+    verify:FBS.sendEmailVerification,
+    reset:FBS.sendPasswordResetEmail,
+    profile:FBS.updateProfile,
+    out:FBS.signOut};
   return _fb;
 }
 function fbErr(e){
@@ -530,6 +540,7 @@ function renderVerifyNotice(email){
 }
 
 function renderAuth(mode='login'){
+  document.body.classList.remove('app-on');
   $('#drawer').classList.add('hidden');
   $('#menuBtn').classList.add('hidden');
   closeDrawer();
@@ -666,6 +677,7 @@ function enterApp(){
     <section id="view-voice" class="tab-view hidden"></section>
     <section id="view-history" class="tab-view hidden"></section>`;
   $('#drawer').classList.remove('hidden');
+  document.body.classList.add('app-on');
   $('#menuBtn').classList.remove('hidden');
   $('#dUser').textContent=me.name||me.user;
   document.querySelectorAll('#drawer .d-tab').forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));
