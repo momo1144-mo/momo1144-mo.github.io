@@ -113,7 +113,19 @@ header .spacer{flex:1}
 #drawer .d-tab .ic{color:var(--gold);font-size:19px;width:24px;text-align:center;flex-shrink:0}
 #drawer .d-tab:active{background:var(--glass)}
 #drawer .d-tab.active{color:#fff;background:linear-gradient(160deg,var(--red),var(--redd));box-shadow:0 6px 16px rgba(206,17,38,.4)}
-#drawer .d-div{flex:1}
+#drawer .d-div{flex:0 0 8px}
+#drawer .d-sect{display:flex;align-items:center;justify-content:space-between;margin:10px 0 6px;padding-top:10px;border-top:1px solid var(--line)}
+#drawer .d-sect span{font-size:12.5px;font-weight:700;color:var(--muted);letter-spacing:.4px}
+#drawer .d-sect button{background:linear-gradient(160deg,var(--red),var(--redd));border:none;color:#fff;font-family:inherit;font-size:12px;font-weight:700;padding:6px 12px;border-radius:9px;box-shadow:0 4px 12px rgba(206,17,38,.35)}
+#drawer .d-chats{flex:1;min-height:40px;overflow-y:auto;display:flex;flex-direction:column;gap:4px;margin-bottom:8px}
+#drawer .d-chat{display:flex;align-items:center;gap:6px;padding:8px 10px;border-radius:11px;border:1px solid transparent;cursor:pointer;transition:background .15s}
+#drawer .d-chat:hover,#drawer .d-chat.on{background:var(--glass);border-color:var(--line)}
+#drawer .d-chat .tt{flex:1;min-width:0}
+#drawer .d-chat .t1{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#drawer .d-chat .t2{font-size:11px;color:var(--muted)}
+#drawer .d-chat .dx{background:none;border:none;color:var(--muted);font-size:14px;padding:2px 6px;border-radius:7px;flex-shrink:0}
+#drawer .d-chat .dx:hover{color:var(--red2);background:rgba(206,17,38,.12)}
+#drawer .d-empty{font-size:12px;color:var(--muted);text-align:center;padding:10px 0}
 #drawer .d-user{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 4px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
 #drawer .d-credit{text-align:center;font-size:11.5px;color:var(--muted);padding-top:8px}
 #drawer .d-credit b{color:var(--white)}
@@ -340,6 +352,8 @@ input[type=range]{width:100%;accent-color:var(--red)}
   <button class="d-tab" data-tab="image"><span class="ic">𓇳</span>توليد الصور</button>
   <button class="d-tab" data-tab="voice"><span class="ic">𓅓</span>الصوت المصري</button>
   <button class="d-tab" data-tab="history"><span class="ic">𓊖</span>السجل</button>
+  <div class="d-sect"><span>𓊖 محادثاتي</span><button id="dNew">＋ محادثة جديدة</button></div>
+  <div class="d-chats" id="dChats"></div>
   <div class="d-div"></div>
   <div class="d-user"><span id="dUser"></span><button class="header-btn" id="dLogout">خروج</button></div>
   <div class="d-credit">صناعة وإنشاء <b>معز رامي</b></div>
@@ -507,19 +521,42 @@ function enterApp(){
   $('#menuBtn').classList.remove('hidden');
   $('#dUser').textContent=me.name||me.user;
   document.querySelectorAll('#drawer .d-tab').forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));
-  $('#menuBtn').onclick=()=>{$('#drawer').classList.add('open');$('#backdrop').classList.remove('hidden')};
+  $('#menuBtn').onclick=()=>{renderDrawerChats();$('#drawer').classList.add('open');$('#backdrop').classList.remove('hidden')};
+  $('#dNew').onclick=()=>{currentSessionId=null;switchTab('chat');showWelcome();renderDrawerChats()};
+  renderDrawerChats();
   $('#backdrop').onclick=closeDrawer;
   $('#dLogout').onclick=doLogout;
   buildChat();buildTextStudio();buildImageStudio();buildVoiceStudio();
   switchTab('chat');
 }
 function closeDrawer(){$('#drawer').classList.remove('open');$('#backdrop').classList.add('hidden')}
+async function renderDrawerChats(){
+  const box=$('#dChats');if(!box)return;
+  const sessions=(await dbAll('sessions')).filter(s=>s.owner===me.user).sort((a,b)=>b.updated-a.updated);
+  box.innerHTML=sessions.length?'':'<div class="d-empty">لسه مفيش محادثات — ابدأ واحدة جديدة</div>';
+  sessions.forEach(s=>{
+    const it=document.createElement('div');
+    it.className='d-chat'+(s.id===currentSessionId?' on':'');
+    it.innerHTML=`<div class="tt"><div class="t1">${esc(s.title)}</div><div class="t2">${fmtDate(s.updated)}</div></div><button class="dx" title="مسح">✕</button>`;
+    it.onclick=async()=>{currentSessionId=s.id;switchTab('chat');closeDrawer();await paintHistory();renderDrawerChats()};
+    it.querySelector('.dx').onclick=async e=>{
+      e.stopPropagation();
+      if(!confirm('تمسح المحادثة دي؟'))return;
+      (await dbByIndex('messages','sid',s.id)).forEach(m=>dbDel('messages',m.id));
+      await dbDel('sessions',s.id);
+      if(currentSessionId===s.id){currentSessionId=null;switchTab('chat');showWelcome()}
+      renderDrawerChats();
+    };
+    box.appendChild(it);
+  });
+}
 function doLogout(){localStorage.removeItem('thoth_session');me=null;renderAuth('login')}
 function switchTab(t){
   document.querySelectorAll('#drawer .d-tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));
   closeDrawer();
   ['chat','texts','image','voice','history'].forEach(v=>$('#view-'+v).classList.toggle('hidden',v!==t));
   if(t==='history')renderHistory();
+  if(t==='chat')renderDrawerChats();
 }
 
 /* ---------- CHAT ---------- */
@@ -769,7 +806,8 @@ async function sendChat(){
     acts.querySelector('[data-a=copy]').onclick=()=>{navigator.clipboard?.writeText(ans);toast('اتنسخت')};
     b.appendChild(acts);scroll.scrollTop=scroll.scrollHeight;
     dbPut('messages',{id:uid(),sid:currentSessionId,role:'ai',text:ans,media:null,ts:Date.now()})
-      .then(()=>dbGet('sessions',currentSessionId)).then(ses=>{if(ses){ses.updated=Date.now();dbPut('sessions',ses)}});
+      .then(()=>dbGet('sessions',currentSessionId)).then(ses=>{if(ses){ses.updated=Date.now();dbPut('sessions',ses)}})
+      .then(()=>renderDrawerChats());
   }catch(e){
     loader.remove();
     addBubble('ai','النت مش رايق معايا دلوقتي المحادثة محتاجة اتصال بالإنترنت — جرب تاني بعد شوية.');
