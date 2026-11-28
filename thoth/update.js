@@ -1,6 +1,6 @@
 /* Thoth update check: same idea as Wamda. version.json is published with every release. */
 (function(){
-  var CODE=210, NAME='2.1';
+  var CODE=220, NAME='2.2';
   var REMOTE='https://raw.githubusercontent.com/momo1144-mo/thoth/main/version.json';
   var native=!!window.ThothNative, desktop=!!window.ThothDesktop;
   var kind=native?'apk':(desktop?'exe':'web');
@@ -56,8 +56,8 @@
   /* Download panel: only on the website */
   function dlPanel(){
     if(document.getElementById('thDl'))return;
-    var apk='https://github.com/momo1144-mo/thoth/releases/download/v2.1/Thoth-2.1.apk';
-    var exe='https://github.com/momo1144-mo/thoth/releases/download/v2.1/Thoth-Setup-2.1.exe';
+    var apk='https://github.com/momo1144-mo/thoth/releases/download/v2.2/Thoth-2.2.apk';
+    var exe='https://github.com/momo1144-mo/thoth/releases/download/v2.2/Thoth-Setup-2.2.exe';
     var o=document.createElement('div');o.id='thDl';o.dir='rtl';
     o.style.cssText='position:fixed;inset:0;z-index:99998;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:18px;font-family:Almarai,Tajawal,sans-serif';
     var c=document.createElement('div');
@@ -89,7 +89,7 @@
       st.textContent='#drawer .d-dl{display:flex;align-items:center;gap:11px;background:rgba(206,17,38,.16);border:1px solid rgba(206,17,38,.5);color:#fff;padding:12px;border-radius:14px;font-size:15px;font-weight:700;text-align:start;margin:6px 0;width:100%;cursor:pointer;font-family:inherit}#drawer .d-dl .ic{color:var(--gold,#f3c04a);font-size:19px;width:24px;text-align:center;flex-shrink:0}#drawer .d-dl:active{background:rgba(206,17,38,.35)}';
       document.head.appendChild(st);
     }
-    var APK='https://github.com/momo1144-mo/thoth/releases/download/v2.1/Thoth-2.1.apk',EXE='https://github.com/momo1144-mo/thoth/releases/download/v2.1/Thoth-Setup-2.1.exe';
+    var APK='https://github.com/momo1144-mo/thoth/releases/download/v2.2/Thoth-2.2.apk',EXE='https://github.com/momo1144-mo/thoth/releases/download/v2.2/Thoth-Setup-2.2.exe';
     function lk(t,h,p){return '<a href="'+h+'" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;padding:11px 10px;border-radius:12px;font:700 14px Almarai,Tajawal,sans-serif;'+(p?'background:linear-gradient(135deg,#ff2d45,#7a0a18);color:#fff':'background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);color:#f6f3ee')+'">'+t+'</a>'}
     var ip='<div style="font-size:12px;line-height:1.6;color:#a9a6a0;margin-top:8px">\u0622\u064A\u0641\u0648\u0646: \u0627\u0641\u062A\u062D \u0627\u0644\u0645\u0648\u0642\u0639 \u0641\u064A Safari \u2190 \u0645\u0634\u0627\u0631\u0643\u0629 \u2190 \u00AB\u0625\u0636\u0627\u0641\u0629 \u0625\u0644\u0649 \u0627\u0644\u0634\u0627\u0634\u0629 \u0627\u0644\u0631\u0626\u064A\u0633\u064A\u0629\u00BB</div>';
     if(dr&&!dr.querySelector('.thDlBtn')){
