@@ -52,5 +52,48 @@
       }).catch(function(){});
     }
   }
+
+  /* Download panel: only on the website */
+  function dlPanel(){
+    if(document.getElementById('thDl'))return;
+    var apk='https://github.com/momo1144-mo/thoth/releases/latest/download/Thoth.apk';
+    var exe='https://github.com/momo1144-mo/thoth/releases/latest/download/Thoth.exe';
+    var o=document.createElement('div');o.id='thDl';o.dir='rtl';
+    o.style.cssText='position:fixed;inset:0;z-index:99998;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:18px;font-family:Almarai,Tajawal,sans-serif';
+    var c=document.createElement('div');
+    c.style.cssText='width:100%;max-width:380px;background:rgba(16,16,20,.96);border:1px solid rgba(255,255,255,.14);border-radius:20px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.8);color:#f6f3ee';
+    function btn(t,href,primary){var a=document.createElement('a');a.href=href;a.target='_blank';a.rel='noopener';a.textContent=t;a.style.cssText='display:block;text-align:center;text-decoration:none;padding:13px 16px;border-radius:14px;margin-top:10px;font-weight:700;font-size:15px;'+(primary?'background:linear-gradient(135deg,#ff2d45,#7a0a18);color:#fff;box-shadow:0 6px 16px rgba(206,17,38,.4)':'background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);color:#f6f3ee');return a}
+    var st=document.createElement('div');st.style.cssText='height:4px;background:linear-gradient(90deg,#ce1126 0 33.3%,#f6f3ee 33.3% 66.6%,#1a1a1e 66.6%)';
+    var b=document.createElement('div');b.style.cssText='padding:20px 20px 18px';
+    var h=document.createElement('div');h.textContent='نزّل تحوت';h.style.cssText='font-family:Amiri,serif;font-size:26px;margin-bottom:4px';
+    var p=document.createElement('div');p.textContent='اختار نسخة جهازك. النسخ دي بتتحدث لوحدها وبتقولك لما تنزل نسخة جديدة.';p.style.cssText='font-size:13px;color:#a9a6a0;line-height:1.6';
+    b.appendChild(h);b.appendChild(p);
+    b.appendChild(btn('تطبيق أندرويد (APK)',apk,true));
+    b.appendChild(btn('برنامج ويندوز (EXE)',exe,false));
+    var ip=document.createElement('div');ip.style.cssText='margin-top:12px;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.05);font-size:13px;line-height:1.7;color:#d8d5cf';
+    ip.textContent='آيفون: افتح الموقع ده في Safari، اضغط زر المشاركة، واختار «إضافة إلى الشاشة الرئيسية». هتلاقي تحوت زي أي تطبيق.';
+    b.appendChild(ip);
+    var cl=document.createElement('button');cl.textContent='إغلاق';cl.style.cssText='margin-top:12px;width:100%;border:0;background:transparent;color:#a9a6a0;font:600 14px Almarai,Tajawal,sans-serif;padding:8px;cursor:pointer';cl.onclick=function(){o.remove()};
+    b.appendChild(cl);c.appendChild(st);c.appendChild(b);o.appendChild(c);
+    o.onclick=function(e){if(e.target===o)o.remove()};
+    document.body.appendChild(o);
+  }
+  function mkDlBtn(cls){
+    var a=document.createElement('button');a.type='button';a.className='thDlBtn '+(cls||'');a.textContent='نزّل التطبيق';a.onclick=function(){var d=document.getElementById('drawer');if(d&&d.classList.contains('open')){var bd=document.getElementById('backdrop');d.classList.remove('open');if(bd)bd.classList.add('hidden')}dlPanel()};return a;
+  }
+  function addDl(){
+    if(kind!=='web')return;
+    var dr=document.getElementById('drawer');
+    if(dr&&!dr.querySelector('.thDlBtn')){
+      var u=dr.querySelector('.d-user'),a=mkDlBtn('d-tab');a.style.cssText+=';width:100%;margin:6px 0;background:rgba(206,17,38,.18);border:1px solid rgba(206,17,38,.5);color:#fff;font-weight:700;text-align:center;justify-content:center';
+      if(u)u.parentNode.insertBefore(a,u);else dr.appendChild(a);
+    }
+    var ab=document.getElementById('authBody');
+    if(ab&&ab.parentNode&&!ab.parentNode.querySelector('.thDlBtn')){
+      var a2=mkDlBtn('');a2.style.cssText='display:block;width:100%;margin-top:14px;padding:12px;border-radius:14px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#f6f3ee;font:700 14px Almarai,Tajawal,sans-serif;cursor:pointer';
+      ab.parentNode.appendChild(a2);
+    }
+  }
+  if(kind==='web'){new MutationObserver(addDl).observe(document.documentElement,{childList:true,subtree:true});if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',addDl);else addDl();}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 })();
