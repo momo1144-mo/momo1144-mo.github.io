@@ -89,15 +89,19 @@
       st.textContent='#drawer .d-dl{display:flex;align-items:center;gap:11px;background:rgba(206,17,38,.16);border:1px solid rgba(206,17,38,.5);color:#fff;padding:12px;border-radius:14px;font-size:15px;font-weight:700;text-align:start;margin:6px 0;width:100%;cursor:pointer;font-family:inherit}#drawer .d-dl .ic{color:var(--gold,#f3c04a);font-size:19px;width:24px;text-align:center;flex-shrink:0}#drawer .d-dl:active{background:rgba(206,17,38,.35)}';
       document.head.appendChild(st);
     }
+    var APK='https://github.com/momo1144-mo/thoth/releases/latest/download/Thoth.apk',EXE='https://github.com/momo1144-mo/thoth/releases/latest/download/Thoth.exe';
+    function lk(t,h,p){return '<a href="'+h+'" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;padding:11px 10px;border-radius:12px;font:700 14px Almarai,Tajawal,sans-serif;'+(p?'background:linear-gradient(135deg,#ff2d45,#7a0a18);color:#fff':'background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);color:#f6f3ee')+'">'+t+'</a>'}
+    var ip='<div style="font-size:12px;line-height:1.6;color:#a9a6a0;margin-top:8px">\u0622\u064A\u0641\u0648\u0646: \u0627\u0641\u062A\u062D \u0627\u0644\u0645\u0648\u0642\u0639 \u0641\u064A Safari \u2190 \u0645\u0634\u0627\u0631\u0643\u0629 \u2190 \u00AB\u0625\u0636\u0627\u0641\u0629 \u0625\u0644\u0649 \u0627\u0644\u0634\u0627\u0634\u0629 \u0627\u0644\u0631\u0626\u064A\u0633\u064A\u0629\u00BB</div>';
     if(dr&&!dr.querySelector('.thDlBtn')){
-      var hist=dr.querySelector('.d-tab[data-tab="history"]'),a=document.createElement('button');
-      a.type='button';a.className='thDlBtn d-dl';a.innerHTML='<span class="ic">\uD80C\uDFCF</span>\u0646\u0632\u0651\u0644 \u0627\u0644\u062A\u0637\u0628\u064A\u0642';
-      a.onclick=function(){var bd=document.getElementById('backdrop');dr.classList.remove('open');if(bd)bd.classList.add('hidden');dlPanel()};
+      var hist=dr.querySelector('.d-tab[data-tab="history"]'),a=document.createElement('div');
+      a.className='thDlBtn d-dl';a.style.cssText='display:block;padding:12px';
+      a.innerHTML='<div style="display:flex;align-items:center;gap:11px;margin-bottom:10px"><span class="ic">\uD80C\uDFCF</span>\u0646\u0632\u0651\u0644 \u0627\u0644\u062A\u0637\u0628\u064A\u0642</div><div style="display:grid;gap:8px">'+lk('\u0623\u0646\u062F\u0631\u0648\u064A\u062F (APK)',APK,1)+lk('\u0648\u064A\u0646\u062F\u0648\u0632 (EXE)',EXE,0)+'</div>'+ip;
       if(hist&&hist.parentNode)hist.parentNode.insertBefore(a,hist.nextSibling);
     }
     var ab=document.getElementById('authBody');
     if(ab&&ab.parentNode&&!ab.parentNode.querySelector('.thDlBtn')){
-      var a2=mkDlBtn('');a2.style.cssText='display:block;width:100%;margin-top:14px;padding:12px;border-radius:14px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#f6f3ee;font:700 14px Almarai,Tajawal,sans-serif;cursor:pointer';
+      var a2=document.createElement('div');a2.className='thDlBtn';a2.style.cssText='margin-top:14px;padding:14px;border-radius:16px;border:1px solid rgba(206,17,38,.5);background:rgba(206,17,38,.12)';
+      a2.innerHTML='<div style="font:700 15px Almarai,Tajawal,sans-serif;color:#f6f3ee;margin-bottom:10px;text-align:center">\u0646\u0632\u0651\u0644 \u062A\u062D\u0648\u062A \u0639\u0644\u0649 \u062C\u0647\u0627\u0632\u0643</div><div style="display:grid;gap:8px">'+lk('\u0623\u0646\u062F\u0631\u0648\u064A\u062F (APK)',APK,1)+lk('\u0648\u064A\u0646\u062F\u0648\u0632 (EXE)',EXE,0)+'</div>'+ip;
       ab.parentNode.appendChild(a2);
     }
   }

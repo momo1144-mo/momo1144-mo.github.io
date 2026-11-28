@@ -735,6 +735,36 @@ async function askThothStream(messages,feed){
     }catch(e2){feed.done=true;return null}
   }
 }
+/* ---------- IMAGE PROMPT ENHANCER (v1.5) ----------
+   Short Arabic prompts confuse the image model (it hallucinated an empty room
+   for "تمثال"). Thoth first translates/expands the description into a vivid
+   English prompt; if the text quota is busy, falls back to the raw prompt +
+   English quality cues. */
+async function enhanceImagePrompt(p){
+  try{
+    const r=await fetch('https://text.pollinations.ai/openai',{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({model:'openai-fast',messages:[
+        {role:'system',content:'Translate the user\'s image description (Arabic or English) into one vivid, detailed English prompt for an image generator. Keep the exact subject the user asked for, never replace it. Add quality cues (highly detailed, cinematic lighting, sharp focus). If the subject fits ancient Egyptian or pharaonic themes, enrich it with authentic Egyptian artistic detail. Reply with the English prompt ONLY: no commentary, no quotes, no line breaks.'},
+        {role:'user',content:p}]})
+    });
+    if(!r.ok)return null;
+    const raw=(await r.text()).trim();
+    let out=raw;
+    try{out=JSON.parse(raw).choices[0].message.content.trim()}catch(e){}
+    out=out.replace(/\s+/g,' ').trim();
+    return out&&out.length>3?out.slice(0,500):null;
+  }catch(e){return null}
+}
+function imgURL(prompt,w,h){return `https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}?width=${w}&height=${h}&seed=${Math.floor(Math.random()*1e6)}&nologo=true`}
+async function fetchImageBlob(url){
+  try{
+    const r=await fetch(url);
+    if(r.status===402){const ra=r.headers.get('Retry-After');return{err:'limit',secs:ra||'٤٥'}}
+    if(!r.ok)return{err:'net'};
+    return{blob:await r.blob()};
+  }catch(e){return{err:'net'}}
+}
 const isImageReq=t=>/(ارسم|اعملي? صور|صور(ة|ه)? ل|رسمة|draw|generate (an? )?image|create (an? )?image|make (an? )?(image|picture))/i.test(t);
 async function sendChat(){
   const inp=$('#chatIn'),t=inp.value.trim();
@@ -780,12 +810,17 @@ async function sendChat(){
   const loader=showLoader(scroll);
   if(isImageReq(t)){
     const prompt=t.replace(/^(ارسم|اعمل صورة|اعملي صورة|صورة|صوره|رسمة|draw|generate (an )?image of|create (an )?image of|make (an )?(image|picture) of)[:\s]*/i,'')||t;
-    const url=`https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}?width=1024&height=1024&seed=${Math.floor(Math.random()*1e6)}&nologo=true`;
-    const img=new Image();
-    img.onload=()=>{loader.remove();addBubble('ai','اتفضل يا باشا 𓇳',{type:'image',url});
-      dbPut('media',{id:uid(),owner:me.user,type:'image',prompt,url,ts:Date.now()});};
-    img.onerror=()=>{loader.remove();addBubble('ai','الصورة متعرفتش تترسم دلوقتي جرب تاني بعد شوية، الاتصال مش رايق.')};
-    img.src=url;
+    loader.querySelector('.lt').textContent='تحوت بيفكر في الوصف';
+    let full=await enhanceImagePrompt(prompt);
+    if(!full)full=prompt+', highly detailed, cinematic lighting';
+    loader.querySelector('.lt').textContent='تحوت بيرسم';
+    const url=imgURL(full,1024,1024);
+    const got=await fetchImageBlob(url);
+    loader.remove();
+    if(got.err){addBubble('ai',got.err==='limit'?'تحوت واخد نفس 𓅃 الصور المجانية مسموح بواحدة كل ٤٥ ثانية. استنى '+got.secs+' ثانية واطلبها تاني.':'الصورة متعرفتش تترسم دلوقتي جرب تاني بعد شوية، الاتصال مش رايق.');return}
+    const obj=URL.createObjectURL(got.blob);
+    addBubble('ai','اتفضل يا باشا 𓇳',{type:'image',url:obj});
+    dbPut('media',{id:uid(),owner:me.user,type:'image',prompt,url,ts:Date.now()});
     return;
   }
   try{
@@ -961,22 +996,23 @@ function buildImageStudio(){
     </div>
     <div class="result-area" id="iResult"></div>
   </div>`;
-  $('#iGo').onclick=()=>{
+  $('#iGo').onclick=async()=>{
     const p=$('#iPrompt').value.trim();if(!p){toast('اوصف الصورة الأول');return}
     const [w,h]=$('#iSize').value.split('x');
     const res=$('#iResult');res.innerHTML='';
-    const loader=showLoader(res);loader.querySelector('.lt').textContent='تحوت بيرسم';
-    const url=`https://image.pollinations.ai/prompt/${encodeURIComponent(p)}?width=${w}&height=${h}&seed=${Math.floor(Math.random()*1e6)}&nologo=true`;
-    const img=new Image();
-    img.onload=()=>{
-      loader.remove();
-      res.innerHTML=`<div class="frame-gold" style="max-width:100%"><img src="${url}" alt="${esc(p)}"></div>
-        <button class="btn-gold" style="max-width:280px" id="iDl">↓ تحميل الصورة</button>`;
-      $('#iDl').onclick=()=>downloadURL(url,'thoth-image.png');
-      dbPut('media',{id:uid(),owner:me.user,type:'image',prompt:p,url,ts:Date.now()});
-    };
-    img.onerror=()=>{loader.remove();res.innerHTML='<div class="empty">الرسم محتاج نت جرب تاني بعد شوية</div>'};
-    img.src=url;
+    const loader=showLoader(res);loader.querySelector('.lt').textContent='تحوت بيفكر في الوصف';
+    let full=await enhanceImagePrompt(p);
+    if(!full)full=p+', highly detailed, cinematic lighting';
+    loader.querySelector('.lt').textContent='تحوت بيرسم';
+    const url=imgURL(full,w,h);
+    const got=await fetchImageBlob(url);
+    loader.remove();
+    if(got.err){res.innerHTML=`<div class="empty">${got.err==='limit'?'تحوت واخد نفس 𓅃 الصور المجانية مسموح بواحدة كل ٤٥ ثانية. استنى '+got.secs+' ثانية وجرب تاني.':'الرسم محتاج نت جرب تاني بعد شوية'}</div>`;return}
+    const obj=URL.createObjectURL(got.blob);
+    res.innerHTML=`<div class="frame-gold" style="max-width:100%"><img src="${obj}" alt="${esc(p)}"></div>
+      <button class="btn-gold" style="max-width:280px" id="iDl">↓ تحميل الصورة</button>`;
+    $('#iDl').onclick=()=>{const a=document.createElement('a');a.href=obj;a.download='thoth-image.jpg';a.click()};
+    dbPut('media',{id:uid(),owner:me.user,type:'image',prompt:p,url,ts:Date.now()});
   };
 }
 async function downloadURL(url,name){
