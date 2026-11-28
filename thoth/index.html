@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Thoth v2.2 (220) - background restored to the v2.1 design -->
+<!-- Thoth v2.4B (versionCode 240) - t8 engraved wall, darker brown glow -->
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
@@ -45,19 +45,32 @@ body{
 body::before{
   content:"";
   position:fixed;inset:-60px;z-index:-2;pointer-events:none;
-  background:url('bg.jpg') center/cover no-repeat;
-  opacity:.75;
+  background:#0e0805 url('wall.png') center top/390px auto repeat;
+  opacity:1;
   animation:drift 90s ease-in-out infinite alternate;
 }
+@media(min-width:700px){body::before{background-size:520px auto}}
 @keyframes drift{from{transform:translateY(0) scale(1.02)}to{transform:translateY(-46px) scale(1.07)}}
 body::after{
   content:"";
   position:fixed;inset:0;z-index:-1;pointer-events:none;
   background:
-    radial-gradient(900px 500px at 85% -5%,rgba(201,163,90,.22),transparent 60%),
-    radial-gradient(700px 500px at 0% 105%,rgba(201,163,90,.14),transparent 55%),
-    linear-gradient(180deg,rgba(12,9,5,.4),rgba(12,9,5,.32) 40%,rgba(12,9,5,.55));
+    radial-gradient(120% 55% at 50% 108%,rgba(122,74,34,.30),transparent 70%),
+    radial-gradient(55% 90% at -8% 55%,rgba(98,60,28,.20),transparent 70%),
+    radial-gradient(55% 90% at 108% 55%,rgba(98,60,28,.20),transparent 70%),
+    radial-gradient(90% 70% at 50% 40%,transparent 35%,rgba(10,6,3,.62) 100%),
+    linear-gradient(180deg,rgba(14,9,5,.42),rgba(14,9,5,.34) 45%,rgba(18,11,6,.50));
 }
+/* soft brown light that breathes slowly (opacity only) */
+html::before{
+  content:"";
+  position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:
+    radial-gradient(60% 40% at 18% 100%,rgba(140,88,40,.20),transparent 70%),
+    radial-gradient(60% 40% at 82% 100%,rgba(140,88,40,.20),transparent 70%);
+  animation:wallBreath 14s ease-in-out infinite alternate;
+}
+@keyframes wallBreath{from{opacity:.35}to{opacity:1}}
 h1,h2,h3,.gold-title{
   font-family:'Changa',sans-serif;
   background:linear-gradient(160deg,#ffffff 20%,#d9d4cb 55%,#ffffff 90%);
