@@ -80,21 +80,33 @@ footer b{color:var(--white)}
       <img src="/thoth-download/thoth-code-logo.png" alt="شعار Thoth Code">
       <div>
         <h2>Thoth Code</h2>
-        <div class="meta">وكيل برمجة بيكتب ويعدّل الكود بنفسه. لكمبيوتر ويندوز بس (مش بيشتغل على الموبايل). محتاج كود دعوة. برنامج منفصل عن تحوت، وبيشتغل جوه فولدر المشروع اللي تختاره.</div>
+        <div class="meta">اختار النسخة المناسبة لويندوز عندك (النسخة 1.8). وكيل برمجة بيكتب ويعدّل الكود بنفسه، وبيرد على أسئلتك. لكمبيوتر ويندوز بس (مش بيشتغل على الموبايل). محتاج كود دعوة. برنامج منفصل عن تحوت، وبيشتغل جوه فولدر المشروع اللي تختاره.</div>
       </div>
     </div>
     <div class="grid">
       <div class="card tcc">
         <h2>ويندوز 10 و11 (64 بت)</h2>
-        <div class="meta" id="tcMeta">برنامج تثبيت، حوالي 75 ميجا. النسخة 1.7.</div>
-        <ul><li>النسخة الأساسية، وبتتحدث من جوه البرنامج.</li><li>البرنامج مش موقّع برقم شهادة تجاري، فويندوز ممكن يعرض تحذير عن الناشر.</li></ul>
-        <a class="btn blue" id="tcBtn" href="https://github.com/momo1144-mo/thoth-code-releases/releases/download/v1.7/Thoth-Code-Setup-1.7.exe">نزّل Thoth Code لويندوز 10 و11</a>
+        <div class="meta">برنامج تثبيت، حوالي 75 ميجا. النسخة 1.8.</div>
+        <ul><li>بتتحدث من جوه البرنامج لملفها بس.</li><li>البرنامج مش موقّع برقم شهادة تجاري، فويندوز ممكن يعرض تحذير عن الناشر.</li></ul>
+        <a class="btn blue" id="tcBtn" href="https://github.com/momo1144-mo/thoth-code-releases/releases/download/v1.8/Thoth-Code-Setup-1.8.exe">نزّل Thoth Code لويندوز 10 و11 (64 بت)</a>
+      </div>
+      <div class="card tcc">
+        <h2>ويندوز 10 و11 (32 بت)</h2>
+        <div class="meta">برنامج تثبيت، حوالي 70 ميجا. النسخة 1.8.</div>
+        <ul><li>بتتحدث من جوه البرنامج لملفها بس.</li><li>البرنامج مش موقّع برقم شهادة تجاري، فويندوز ممكن يعرض تحذير عن الناشر.</li></ul>
+        <a class="btn blue" id="tc32Btn" href="https://github.com/momo1144-mo/thoth-code-releases/releases/download/v1.8/Thoth-Code-Win10-32bit-Setup-1.8.exe">نزّل Thoth Code لويندوز 10 و11 (32 بت)</a>
+      </div>
+      <div class="card tcc">
+        <h2>ويندوز 7 (64 بت)</h2>
+        <div class="meta">برنامج تثبيت منفصل، حوالي 65 ميجا. النسخة 1.8.</div>
+        <ul><li>لم تُجرَّب على جهاز ويندوز 7 حقيقي، فممكن تحصل مشاكل في التثبيت أو الاتصال.</li><li>مبنية على إصدار قديم من Electron مفيهوش تحديثات أمان، ومفيهاش تحديث تلقائي. نزّل النسخة الجديدة من هنا يدويًا.</li><li>ويندوز 7 ممكن يحتاج تحديثاته المثبّتة عشان الاتصال الآمن يشتغل.</li></ul>
+        <a class="btn blue" id="tc764Btn" href="https://github.com/momo1144-mo/thoth-code-releases/releases/download/v1.8/Thoth-Code-Win7-64bit-Setup-1.8.exe">نزّل Thoth Code لويندوز 7 (64 بت)</a>
       </div>
       <div class="card tcc">
         <h2>ويندوز 7 (32 بت)</h2>
-        <div class="meta" id="tc7Meta">برنامج تثبيت منفصل، حوالي 62 ميجا. النسخة 1.7.</div>
+        <div class="meta">برنامج تثبيت منفصل، حوالي 62 ميجا. النسخة 1.8.</div>
         <ul><li>لم تُجرَّب على جهاز ويندوز 7 حقيقي، فممكن تحصل مشاكل في التثبيت أو الاتصال.</li><li>مبنية على إصدار قديم من Electron مفيهوش تحديثات أمان، ومفيهاش تحديث تلقائي. نزّل النسخة الجديدة من هنا يدويًا.</li><li>ويندوز 7 ممكن يحتاج تحديثاته المثبّتة عشان الاتصال الآمن يشتغل.</li></ul>
-        <a class="btn blue" id="tc7Btn" href="https://github.com/momo1144-mo/thoth-code-releases/releases/download/v1.7-win7/Thoth-Code-Win7-32bit-Setup-1.7.exe">نزّل Thoth Code لويندوز 7 (32 بت)</a>
+        <a class="btn blue" id="tc7Btn" href="https://github.com/momo1144-mo/thoth-code-releases/releases/download/v1.8/Thoth-Code-Win7-32bit-Setup-1.8.exe">نزّل Thoth Code لويندوز 7 (32 بت)</a>
       </div>
     </div>
   </div>
@@ -129,13 +141,6 @@ footer b{color:var(--white)}
 <script>
 (function(){
   function mb(n){return (n/1048576).toFixed(n>5e6?0:1)}
-  {
-    fetch('https://api.github.com/repos/momo1144-mo/thoth-code-releases/releases/latest',{headers:{Accept:'application/vnd.github+json'}})
-    .then(function(r){return r.ok?r.json():null}).then(function(j){
-      if(!j||!j.assets)return;var x=j.assets.find(function(a){return /\.exe$/i.test(a.name)});
-      if(x){document.getElementById('tcBtn').href=x.browser_download_url;document.getElementById('tcMeta').textContent='برنامج تثبيت، حوالي '+mb(x.size)+' ميجا. النسخة '+(j.tag_name||'').replace(/^v/,'')+'.'}
-    }).catch(function(){});
-  }
   fetch('https://api.github.com/repos/momo1144-mo/thoth/releases/latest',{headers:{Accept:'application/vnd.github+json'}})
   .then(function(r){return r.ok?r.json():null}).then(function(j){
     if(!j||!j.assets)return;
