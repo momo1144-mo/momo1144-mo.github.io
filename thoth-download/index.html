@@ -35,6 +35,14 @@ section h3{margin:0 0 8px;font-size:18px;color:var(--gold2);font-family:Changa,s
 section ul{margin:0;padding-inline-start:20px;color:#e9e2cf;font-size:14.5px}
 section li{margin:4px 0}
 a.lnk{color:var(--gold2)}
+.tcs{margin-top:26px}
+.tch{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.tch img{width:84px;height:84px;border-radius:18px;border:1px solid var(--line);flex:0 0 auto}
+.tch>div{flex:1 1 280px}
+.tcs h2{margin:0 0 4px;font-size:24px;color:#7cc4ff;font-family:Changa,sans-serif}
+.tcc{border-color:rgba(14,132,232,.45)}.tcc h2{font-size:19px}
+.tcs .grid{margin-top:14px}
+.btn.blue{background:linear-gradient(135deg,#4fb2ff,#0e84e8 55%,#0a5bb0);color:#fff;margin-top:auto}
 .tc{display:flex;margin-top:16px;border-color:rgba(14,132,232,.45);flex-direction:row;align-items:center;gap:18px;flex-wrap:wrap}
 .tc .tx{flex:1 1 280px}.tc h2{color:#7cc4ff}
 .btn.blue{background:linear-gradient(135deg,#4fb2ff,#0e84e8 55%,#0a5bb0);color:#fff;margin-top:0;min-width:220px;flex:0 0 auto}
@@ -67,13 +75,28 @@ footer b{color:var(--white)}
       <a class="btn" id="exe" href="https://github.com/momo1144-mo/thoth/releases/download/v2.4/Thoth-Setup-2.4.exe">نزّل نسخة ويندوز</a>
     </div>
   </div>
-  <div class="card tc" id="tcCard">
-    <div class="tx">
-      <h2>Thoth Code</h2>
-      <div class="meta" id="tcMeta">لكمبيوتر ويندوز بس (مش بيشتغل على الموبايل). محتاج كود دعوة. وكيل برمجة بيكتب ويعدّل الكود بنفسه. حوالي 75 ميجا.</div>
-      <ul><li>برنامج منفصل عن تحوت، بيشتغل جوه فولدر المشروع اللي تختاره بس.</li><li>برنامج التثبيت مش موقّع، فممكن تظهر شاشة SmartScreen. كمّل لو واثق في المصدر.</li></ul>
+  <div class="tcs" id="tcCard">
+    <div class="tch">
+      <img src="/thoth-download/thoth-code-logo.png" alt="شعار Thoth Code">
+      <div>
+        <h2>Thoth Code</h2>
+        <div class="meta">وكيل برمجة بيكتب ويعدّل الكود بنفسه. لكمبيوتر ويندوز بس (مش بيشتغل على الموبايل). محتاج كود دعوة. برنامج منفصل عن تحوت، وبيشتغل جوه فولدر المشروع اللي تختاره.</div>
+      </div>
     </div>
-    <a class="btn blue" id="tcBtn" href="https://github.com/momo1144-mo/thoth-code-releases/releases/download/v1.1/Thoth-Code-Setup-1.1.exe">نزّل Thoth Code لويندوز</a>
+    <div class="grid">
+      <div class="card tcc">
+        <h2>ويندوز 10 و11 (64 بت)</h2>
+        <div class="meta" id="tcMeta">برنامج تثبيت، حوالي 75 ميجا. النسخة 1.7.</div>
+        <ul><li>النسخة الأساسية، وبتتحدث من جوه البرنامج.</li><li>البرنامج مش موقّع برقم شهادة تجاري، فويندوز ممكن يعرض تحذير عن الناشر.</li></ul>
+        <a class="btn blue" id="tcBtn" href="https://github.com/momo1144-mo/thoth-code-releases/releases/download/v1.7/Thoth-Code-Setup-1.7.exe">نزّل Thoth Code لويندوز 10 و11</a>
+      </div>
+      <div class="card tcc">
+        <h2>ويندوز 7 (32 بت)</h2>
+        <div class="meta" id="tc7Meta">برنامج تثبيت منفصل، حوالي 62 ميجا. النسخة 1.7.</div>
+        <ul><li>لم تُجرَّب على جهاز ويندوز 7 حقيقي، فممكن تحصل مشاكل في التثبيت أو الاتصال.</li><li>مبنية على إصدار قديم من Electron مفيهوش تحديثات أمان، ومفيهاش تحديث تلقائي. نزّل النسخة الجديدة من هنا يدويًا.</li><li>ويندوز 7 ممكن يحتاج تحديثاته المثبّتة عشان الاتصال الآمن يشتغل.</li></ul>
+        <a class="btn blue" id="tc7Btn" href="https://github.com/momo1144-mo/thoth-code-releases/releases/download/v1.7-win7/Thoth-Code-Win7-32bit-Setup-1.7.exe">نزّل Thoth Code لويندوز 7 (32 بت)</a>
+      </div>
+    </div>
   </div>
 
   <section>
@@ -110,7 +133,7 @@ footer b{color:var(--white)}
     fetch('https://api.github.com/repos/momo1144-mo/thoth-code-releases/releases/latest',{headers:{Accept:'application/vnd.github+json'}})
     .then(function(r){return r.ok?r.json():null}).then(function(j){
       if(!j||!j.assets)return;var x=j.assets.find(function(a){return /\.exe$/i.test(a.name)});
-      if(x){document.getElementById('tcBtn').href=x.browser_download_url;document.getElementById('tcMeta').textContent='لكمبيوتر ويندوز بس (مش بيشتغل على الموبايل). محتاج كود دعوة. وكيل برمجة بيكتب ويعدّل الكود بنفسه. حوالي '+mb(x.size)+' ميجا.'}
+      if(x){document.getElementById('tcBtn').href=x.browser_download_url;document.getElementById('tcMeta').textContent='برنامج تثبيت، حوالي '+mb(x.size)+' ميجا. النسخة '+(j.tag_name||'').replace(/^v/,'')+'.'}
     }).catch(function(){});
   }
   fetch('https://api.github.com/repos/momo1144-mo/thoth/releases/latest',{headers:{Accept:'application/vnd.github+json'}})
