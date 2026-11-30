@@ -820,7 +820,17 @@ const PLANS={
     perks:['٦٠ صورة في اليوم','أعمق ردود: شرح بالتفصيل وأمثلة وحلول بديلة','تحوت بيفتكر آخر ٢٤ رسالة','أعلى حدود في كل حاجة']}
 };
 const PLAN_ORDER=['basic','pro','max'];
-let myPlan='basic', remoteTips='';
+let myPlan='basic', remoteTips='', myTcCode='';
+function showTcNotice(code){
+  if(document.getElementById('tcBanner'))return;
+  const d=document.createElement('div');d.id='tcBanner';
+  d.style.cssText='position:fixed;left:12px;right:12px;top:12px;z-index:99999;max-width:520px;margin:0 auto;background:#0b1a33;border:1px solid #2aa5ff;border-radius:14px;padding:14px 16px;color:#fff;font:14px/1.6 inherit;box-shadow:0 8px 30px rgba(0,0,0,.5);direction:rtl';
+  d.innerHTML='<b>اشتراكك اتفعّل</b><div>وصلك كود Thoth Code. ده كودك (صالح شهر من أول تفعيل):</div><div dir="ltr" style="font-family:monospace;font-size:17px;letter-spacing:1px;margin:6px 0;user-select:all">'+code+'</div><div style="display:flex;gap:8px"><button id="tcCp" style="flex:1;padding:8px;border-radius:10px;border:0;background:#2aa5ff;color:#001;font-weight:700">نسخ الكود</button><button id="tcX" style="padding:8px 14px;border-radius:10px;border:1px solid #2a3b57;background:transparent;color:#fff">إغلاق</button></div>';
+  document.body.appendChild(d);
+  d.querySelector('#tcX').onclick=()=>d.remove();
+  d.querySelector('#tcCp').onclick=()=>{try{navigator.clipboard.writeText(code);d.querySelector('#tcCp').textContent='اتنسخ'}catch(e){}};
+  try{if(window.Notification&&Notification.permission==='granted')new Notification('Thoth',{body:'وصلك كود Thoth Code. افتح تحوت شات تشوفه.'})}catch(e){}
+}
 const PRICES={basic:'Free',pro:'150 EGP / month',max:'500 EGP / month'};
 const WA_PARTS=['1287','9231','12'];
 async function fsTok(){try{const fb=await fbInit();const u=fb&&fb.a.currentUser;return u?await u.getIdToken():null}catch(e){return null}}
@@ -861,7 +871,11 @@ async function initPlan(){
     const u=fb&&fb.a.currentUser;if(!u)return;
     const doc=await fsGet('thoth_plans/'+u.uid);
     if(doc&&doc.fields&&doc.fields.plan)setPlan(doc.fields.plan.stringValue);
-    fsSet('thoth_profiles/'+u.uid,{email:sv(u.email),name:sv(u.displayName||''),platform:sv(window.ThothNative?'apk':(window.ThothDesktop?'exe':'web')),ver:sv('2.5'),lastSeen:{timestampValue:new Date().toISOString()}},['email','name','platform','ver','lastSeen']);
+    try{const tc=doc&&doc.fields&&doc.fields.tcCode?String(doc.fields.tcCode.stringValue||''):'';
+      if(tc&&/^THS-[A-Z0-9-]{14}$/.test(tc)&&myPlan!=='basic'){myTcCode=tc;const k='thoth_tcseen_'+u.uid;let seen='';try{seen=localStorage.getItem(k)||''}catch(e){}
+        if(seen!==tc){showTcNotice(tc);try{localStorage.setItem(k,tc)}catch(e){}}
+        if(!$('#view-plans').classList.contains('hidden'))renderPlans()}else myTcCode=''}catch(e){}
+    fsSet('thoth_profiles/'+u.uid,{email:sv(u.email),name:sv(u.displayName||''),platform:sv(window.ThothNative?'apk':(window.ThothDesktop?'exe':'web')),ver:sv('2.6'),lastSeen:{timestampValue:new Date().toISOString()}},['email','name','platform','ver','lastSeen']);
     const tips=await fsGet('thoth_config/tips');
     const pr=await fsGet('thoth_config/prices');
     if(pr&&pr.fields){for(const k of ['pro','max'])if(pr.fields[k]&&pr.fields[k].stringValue)PRICES[k]=String(pr.fields[k].stringValue).slice(0,30)}
@@ -877,6 +891,7 @@ function renderPlans(){
   const curIdx=PLAN_ORDER.indexOf(myPlan);
   v.innerHTML=`<div class="plans-wrap">
     <h2 class="pt gold-title" dir="ltr">Upgrade plan</h2>
+    ${myTcCode?`<div class="plan-card cur"><div class="pn">اشتراك Thoth Code</div><div class="pf">كودك (الإيميل نفسه اللي في حسابك). صالح شهر من أول تفعيل.</div><div dir="ltr" style="font-family:monospace;font-size:17px;user-select:all;margin:6px 0">${myTcCode}</div></div>`:''}
     <div class="ps">اختار الباقة اللي تناسبك. الباقة بتتفعل على حسابك بعد ما فريق تحوت يأكد معاك.</div>
     ${PLAN_ORDER.map((id,i)=>{const p=PLANS[id];
       const cur=i===curIdx,lower=i<curIdx;
