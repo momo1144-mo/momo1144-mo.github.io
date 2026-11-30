@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<!-- Thoth v2.5 (versionCode 250) - UI fix, plans, Code promo, feedback -->
+<!-- Thoth v2.7 (versionCode 270; plans, voice, identity)
+     previous: v2.5 (versionCode 250) - UI fix, plans, Code promo, feedback -->
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
@@ -809,35 +810,51 @@ function switchTab(t){
    ============================================================ */
 const FS_BASE='https://firestore.googleapis.com/v1/projects/'+FIREBASE_CONFIG.projectId+'/databases/(default)/documents';
 const PLANS={
-  basic:{id:'basic',name:'Thoth Basic',img:5,hist:8,depth:0,
+  basic:{id:'basic',name:'Thoth Basic',img:2,imgPx:768,hist:8,depth:0,voice:false,code:0,
     tag:'مجاني للكل',
-    perks:['٥ صور في اليوم','ردود مختصرة ومركزة','تحوت بيفتكر آخر ٨ رسايل في المحادثة','المحادثة والصوت وتوليد النصوص']},
-  pro:{id:'pro',name:'Thoth Pro',img:20,hist:14,depth:1,
+    perks:['٢ صورة في اليوم (جودة عادية)','ردود قصيرة ومباشرة','تحوت بيفتكر آخر ٨ رسايل في المحادثة','المحادثة وتوليد النصوص','مفيش توليد صوت ولا Thoth Code (للـ Pro والـ Max بس)']},
+  pro:{id:'pro',name:'Thoth Pro',img:10,imgPx:1024,hist:14,depth:1,voice:false,code:50,
     tag:'للي بيستخدم تحوت كتير',
-    perks:['٢٠ صورة في اليوم','ردود أطول وأوضح مع خطوات وأمثلة','تحوت بيفتكر آخر ١٤ رسالة','كل مميزات Thoth Basic']},
-  max:{id:'max',name:'Thoth Max',img:60,hist:24,depth:2,
+    perks:['١٠ صور في اليوم (جودة عالية)','ردود منظمة بخطوات وأمثلة','تحوت بيفتكر آخر ١٤ رسالة','Thoth Code: ٥٠ طلب في الأسبوع','كل مميزات Thoth Basic']},
+  max:{id:'max',name:'Thoth Max',img:45,imgPx:1280,hist:24,depth:2,voice:true,code:200,
     tag:'أعلى مستوى',
-    perks:['٦٠ صورة في اليوم','أعمق ردود: شرح بالتفصيل وأمثلة وحلول بديلة','تحوت بيفتكر آخر ٢٤ رسالة','أعلى حدود في كل حاجة']}
+    perks:['٤٥ صورة في اليوم (أعلى جودة)','أعمق ردود: شرح مفصل وأمثلة وحلول بديلة وملخص في الآخر','تحوت بيفتكر آخر ٢٤ رسالة وسياق أطول','توليد الصوت بأصوات كتير (حصري للـ Max)','Thoth Code: ٢٠٠ طلب في الأسبوع وسياق أطول','أعلى حدود في كل حاجة']}
 };
 const PLAN_ORDER=['basic','pro','max'];
+PLANS.ultra=Object.assign({},PLANS.max,{id:'ultra',name:'Thoth Ultra',tag:'مدى الحياة'});
 let myPlan='basic', remoteTips='', myTcCode='';
-function showTcNotice(code){
-  if(document.getElementById('tcBanner'))return;
-  const d=document.createElement('div');d.id='tcBanner';
-  d.style.cssText='position:fixed;left:12px;right:12px;top:12px;z-index:99999;max-width:520px;margin:0 auto;background:#0b1a33;border:1px solid #2aa5ff;border-radius:14px;padding:14px 16px;color:#fff;font:14px/1.6 inherit;box-shadow:0 8px 30px rgba(0,0,0,.5);direction:rtl';
-  d.innerHTML='<b>اشتراكك اتفعّل</b><div>وصلك كود Thoth Code. ده كودك (صالح شهر من أول تفعيل):</div><div dir="ltr" style="font-family:monospace;font-size:17px;letter-spacing:1px;margin:6px 0;user-select:all">'+code+'</div><div style="display:flex;gap:8px"><button id="tcCp" style="flex:1;padding:8px;border-radius:10px;border:0;background:#2aa5ff;color:#001;font-weight:700">نسخ الكود</button><button id="tcX" style="padding:8px 14px;border-radius:10px;border:1px solid #2a3b57;background:transparent;color:#fff">إغلاق</button></div>';
-  document.body.appendChild(d);
-  d.querySelector('#tcX').onclick=()=>d.remove();
-  d.querySelector('#tcCp').onclick=()=>{try{navigator.clipboard.writeText(code);d.querySelector('#tcCp').textContent='اتنسخ'}catch(e){}};
-  try{if(window.Notification&&Notification.permission==='granted')new Notification('Thoth',{body:'وصلك كود Thoth Code. افتح تحوت شات تشوفه.'})}catch(e){}
-}
-const PRICES={basic:'Free',pro:'150 EGP / month',max:'500 EGP / month'};
+function showTcNotice(){}
+const PRICES={basic:'Free',pro:'150 EGP / month',max:'500 EGP / month',ultra:'مدى الحياة'};
 const WA_PARTS=['1287','9231','12'];
 async function fsTok(){try{const fb=await fbInit();const u=fb&&fb.a.currentUser;return u?await u.getIdToken():null}catch(e){return null}}
 async function fsGet(path){
   const t=await fsTok();if(!t)return null;
   const r=await fetch(FS_BASE+'/'+path,{headers:{Authorization:'Bearer '+t}});
   if(!r.ok)return null;return r.json();
+}
+async function fsGetStatus(path){
+  try{const t=await fsTok();if(!t)return{st:'net'};
+    const r=await fetch(FS_BASE+'/'+path,{headers:{Authorization:'Bearer '+t}});
+    if(r.status===404)return{st:'none'};
+    if(r.status===401||r.status===403)return{st:'denied'};
+    if(!r.ok)return{st:'net'};
+    return{st:'ok',doc:await r.json()}}catch(e){return{st:'net'}}
+}
+// Entitlement from the linked subscription (thoth_subs). Returns {keep, exp}.
+// ok: keep only while not revoked and before its end (Ultra, days>=36500, never ends).
+// none/denied: subscription confirmed missing or unreadable, so no paid plan.
+// net: cannot tell. Keep only if verified before and its own end time has not passed.
+function subVerdict(res,cachedExp,now){
+  if(res.st==='ok'){const sf=(res.doc&&res.doc.fields)||{};
+    const days=parseInt((sf.days&&sf.days.integerValue)||'30',10)||30;
+    const at=sf.activatedAt&&sf.activatedAt.timestampValue?Date.parse(sf.activatedAt.timestampValue):0;
+    const revoked=!!(sf.revoked&&sf.revoked.booleanValue);
+    if(revoked)return{keep:false,exp:null};
+    if(days>=36500)return{keep:true,exp:Infinity};
+    const exp=at?at+days*86400000:Infinity;
+    return{keep:now<exp,exp};}
+  if(res.st==='net'){if(cachedExp!=null&&now<cachedExp)return{keep:true,exp:cachedExp};return{keep:false,exp:null}}
+  return{keep:false,exp:null};
 }
 async function fsSet(path,fields,mask){
   const t=await fsTok();if(!t)return false;
@@ -860,10 +877,12 @@ function setPlan(p){
   [d,h].forEach(el=>{if(!el)return;el.textContent=PLANS[p].name;el.className='pbadge '+(p==='basic'?'':p)+(el.id==='hPlan'?'':'')});
   if(h)h.classList.remove('hidden');
   if(!$('#view-plans').classList.contains('hidden'))renderPlans();
+  try{if(typeof buildVoiceStudio==='function'&&$('#view-voice'))buildVoiceStudio()}catch(e){}
 }
 async function initPlan(){
   let cached=null;try{cached=localStorage.getItem(planLS())}catch(e){}
-  setPlan(cached||'basic');
+  (function(){let ok=false;try{const v=localStorage.getItem('thoth_subexp_'+(me&&me.user));if(cached&&(cached==='basic'||(v!==null&&Date.now()<(v==='inf'?Infinity:Number(v)))))ok=true}catch(e){}
+    setPlan(ok?cached:'basic')})();
   try{
     const fb=await fbInit();
     // wait until the auth object has the signed-in user
@@ -872,10 +891,19 @@ async function initPlan(){
     const doc=await fsGet('thoth_plans/'+u.uid);
     if(doc&&doc.fields&&doc.fields.plan)setPlan(doc.fields.plan.stringValue);
     try{const tc=doc&&doc.fields&&doc.fields.tcCode?String(doc.fields.tcCode.stringValue||''):'';
-      if(tc&&/^THS-[A-Z0-9-]{14}$/.test(tc)&&myPlan!=='basic'){myTcCode=tc;const k='thoth_tcseen_'+u.uid;let seen='';try{seen=localStorage.getItem(k)||''}catch(e){}
-        if(seen!==tc){showTcNotice(tc);try{localStorage.setItem(k,tc)}catch(e){}}
-        if(!$('#view-plans').classList.contains('hidden'))renderPlans()}else myTcCode=''}catch(e){}
-    fsSet('thoth_profiles/'+u.uid,{email:sv(u.email),name:sv(u.displayName||''),platform:sv(window.ThothNative?'apk':(window.ThothDesktop?'exe':'web')),ver:sv('2.6'),lastSeen:{timestampValue:new Date().toISOString()}},['email','name','platform','ver','lastSeen']);
+      myTcCode='';
+      if(myPlan!=='basic'){
+        const ek='thoth_subexp_'+(me&&me.user);let cexp=null;try{const v=localStorage.getItem(ek);if(v!==null)cexp=v==='inf'?Infinity:Number(v)}catch(e){}
+        const res=(tc&&/^THS-[A-Z0-9-]{14}$/.test(tc))?await fsGetStatus('thoth_subs/'+tc):{st:'none'};
+        const vd=subVerdict(res,cexp,Date.now());
+        if(vd.keep){myTcCode=tc;try{if(res.st==='ok')localStorage.setItem(ek,vd.exp===Infinity?'inf':String(vd.exp))}catch(e){}}
+        else{myTcCode='';setPlan('basic');try{if(res.st!=='net')localStorage.removeItem(ek)}catch(e){}}
+      }
+      if(!$('#view-plans').classList.contains('hidden'))renderPlans()}catch(e){}
+    fsSet('thoth_profiles/'+u.uid,{email:sv(u.email),name:sv(u.displayName||''),platform:sv(window.ThothNative?'apk':(window.ThothDesktop?'exe':'web')),ver:sv('2.7'),lastSeen:{timestampValue:new Date().toISOString()}},['email','name','platform','ver','lastSeen']);
+    window.__uid=u.uid;
+    try{const pd=await fsGet('thoth_profiles/'+u.uid);const f=pd&&pd.fields;
+      if(f&&f.voiceUsed&&f.voiceMonth&&f.voiceMonth.stringValue===new Date().toISOString().slice(0,7)){const srv=parseInt(f.voiceUsed.integerValue||'0',10)||0;if(srv>vqUsed()){try{localStorage.setItem(vqKey(),String(srv))}catch(e){}const el=document.getElementById('vQuota');if(el)el.textContent=vqLeft().toLocaleString('ar-EG')}}}catch(e){}
     const tips=await fsGet('thoth_config/tips');
     const pr=await fsGet('thoth_config/prices');
     if(pr&&pr.fields){for(const k of ['pro','max'])if(pr.fields[k]&&pr.fields[k].stringValue)PRICES[k]=String(pr.fields[k].stringValue).slice(0,30)}
@@ -888,10 +916,10 @@ function waLink(planName){
 }
 function renderPlans(){
   const v=$('#view-plans');
-  const curIdx=PLAN_ORDER.indexOf(myPlan);
+  const curIdx=myPlan==='ultra'?2:PLAN_ORDER.indexOf(myPlan);
   v.innerHTML=`<div class="plans-wrap">
     <h2 class="pt gold-title" dir="ltr">Upgrade plan</h2>
-    ${myTcCode?`<div class="plan-card cur"><div class="pn">اشتراك Thoth Code</div><div class="pf">كودك (الإيميل نفسه اللي في حسابك). صالح شهر من أول تفعيل.</div><div dir="ltr" style="font-family:monospace;font-size:17px;user-select:all;margin:6px 0">${myTcCode}</div></div>`:''}
+    ${myTcCode?`<div class="plan-card cur"><div class="pn">Thoth Code</div><div class="pf">سجّل دخول في Thoth Code بنفس الإيميل والباسورد بتوع حسابك هنا. مفيش كود.</div></div>`:''}
     <div class="ps">اختار الباقة اللي تناسبك. الباقة بتتفعل على حسابك بعد ما فريق تحوت يأكد معاك.</div>
     ${PLAN_ORDER.map((id,i)=>{const p=PLANS[id];
       const cur=i===curIdx,lower=i<curIdx;
@@ -901,6 +929,7 @@ function renderPlans(){
         <ul>${p.perks.map(x=>'<li>'+x+'</li>').join('')}</ul>
         ${cur?'<button class="pbtn" disabled>باقتك الحالية</button>':(lower?'':`<button class="pbtn" data-plan="${id}">${id==='basic'?'':'اشترك في '}${p.name}</button>`)}
       </div>`}).join('')}
+    ${myPlan==='ultra'?`<div class="plan-card ultra cur"><div class="pn">Thoth Ultra<span class="pbadge max">الحالية</span></div><div class="pf">مدى الحياة &nbsp;·&nbsp; كل مميزات Thoth Max</div><button class="pbtn" disabled>باقتك الحالية</button></div>`:`<div class="plan-card ultra"><div class="pn">Thoth Ultra</div><div class="pf">قريبًا</div><ul><li>كل مميزات Thoth Max</li><li>أولوية في المميزات الجديدة</li></ul><button class="pbtn" disabled>قريبًا</button></div>`}
     <div class="plans-note">الدفع والتفعيل بيتم برا التطبيق على واتساب. التطبيق نفسه مش بياخد أي فلوس.</div>
   </div>`;
   v.querySelectorAll('[data-plan]').forEach(b=>b.onclick=()=>{
@@ -922,9 +951,9 @@ function imgLimitMsg(){
 }
 function depthNote(){
   const d=PLANS[myPlan].depth;
-  if(d===1)return ' لو السؤال محتاج شرح، فصّل بخطوات وأمثلة بدل الاختصار الشديد.';
-  if(d===2)return ' اشرح بعمق وبالتفصيل، مع أمثلة وحلول بديلة لما يكون مفيد، بس من غير حشو.';
-  return '';
+  if(d===0)return ' تعليمات الباقة (Thoth Basic): رد بإيجاز شديد، من ٢ لـ ٤ جمل أو أقل من ٦٠ كلمة، من غير عناوين ولا قوائم طويلة ولا أمثلة إلا لو طلبها المستخدم صراحة.';
+  if(d===1)return ' تعليمات الباقة (Thoth Pro): رد بشكل منظم وواضح، حوالي ١٠٠ لـ ٢٠٠ كلمة. استخدم خطوات مرقمة أو نقط لما تفيد، وحط مثال واحد عملي. ده بدل الاختصار الشديد.';
+  return ' تعليمات الباقة (Thoth Max) وبتلغي طلب الاختصار اللي فوق: رد بعمق وبالتفصيل، من ٢٥٠ كلمة أو أكتر لو السؤال يستاهل. قسّم الرد لأقسام بعناوين قصيرة، اشرح السبب ورا كل نقطة، حط مثالين على الأقل، اذكر حل بديل أو احتياط أو غلطة شائعة، وختم بسطر ملخص قصير. من غير حشو.';
 }
 /* ---------- markdown renderer (safe: everything is escaped first) ---------- */
 function mdInline(t,live){
@@ -1249,12 +1278,27 @@ async function generateImage(prompt,w,h){
 }
 function imgExt(blob){return (blob.type||'').includes('webp')?'webp':'jpg'}
 const isImageReq=t=>/(ارسم|اعملي? صور|صور(ة|ه)? ل|رسمة|draw|generate (an? )?image|create (an? )?image|make (an? )?(image|picture))/i.test(t);
+
+const isoP=x=>'\u2066'+x+'\u2069';
+const whoAsk=t=>{const x=t.trim();return /^(انت|إنت|أنت)\s*(مين|مَن)\s*[؟?!.]*$/.test(x)||/(انت|إنت|أنت)\s*(مين|منو)\b/.test(x)&&x.length<40||/(عرفني بنفسك|عرّفني بنفسك|عرف نفسك|عرّف نفسك|تعرف بنفسك|مين انت|من انت|مين تكون)/.test(x)||/^who are you\b/i.test(x)||/\b(introduce yourself|who r u)\b/i.test(x)};
+function whoAnswer(){
+  const P=PLANS[myPlan];
+  let a='أنا **تحوت** 𓅃 مساعدك المصري الذكي، على اسم إله الحكمة والكتابة. بتكلم بالعامية، وبساعدك في المحادثة والدراسة والكتابة والصور'+(P.voice?' والصوت':'')+'. محركي تحوت 3.1، وصنعني معز رامي.\n\n';
+  if(myPlan==='basic'){
+    a+='**باقتك:** Thoth Basic (مجانية)، ومفيش اشتراك مدفوع على حسابك دلوقتي.\n**مميزاتها:**\n'+P.perks.map(x=>'- '+x).join('\n')+'\n\nلو عايز ردود أعمق وصور أكتر وThoth Code تقدر ترقّي من زر Upgrade plan: Thoth Pro بـ '+isoP(PRICES.pro)+'، وThoth Max بـ '+isoP(PRICES.max)+'.';
+  }else{
+    a+='**باقتك:** '+isoP(P.name)+' ('+isoP(PRICES[myPlan])+').\n**حالة الاشتراك:** مفعّل على حسابك.'+(myTcCode?'\n**Thoth Code:** مفعّل. سجّل دخول بنفس الإيميل والباسورد، من غير كود.':'\n**Thoth Code:** مضمون في باقتك. لو مش بيشتغل، كلم فريق تحوت على واتساب من صفحة Upgrade plan.')+'\n**مميزات باقتك:**\n'+P.perks.map(x=>'- '+x).join('\n');
+    if(myPlan==='pro')a+='\n\nلو عايز توليد الصوت وأعلى جودة وحدود، Thoth Max بـ '+isoP(PRICES.max)+' من زر Upgrade plan.';
+  }
+  return a;
+}
 async function sendChat(){
   const inp=$('#chatIn'),t=inp.value.trim();
   if(!t)return;inp.value='';
   await ensureSession(t);
   addBubble('user',t);
   const scroll=$('#chatScroll');
+  if(whoAsk(t)){const bw=addBubble('ai',whoAnswer(),null,true,false);if(myPlan==='basic'){addPromo(bw)}return;}
   if(toolsAsk(t)){
     const bb=addBubble('ai',TOOLS_ANSWER,null,true,false);addPromo(bb);return;
   }
@@ -1300,8 +1344,9 @@ async function sendChat(){
     loader.querySelector('.lt').textContent='تحوت بيفكر في الوصف';
     let full=await enhanceImagePrompt(prompt);
     if(!full)full=prompt+', highly detailed, cinematic lighting';
+    if((myPlan==='max'||myPlan==='ultra'))full+=', ultra detailed, 8k, masterpiece, sharp focus, professional photography';
     loader.querySelector('.lt').textContent='تحوت بيرسم';
-    const got=await generateImage(full,1024,1024);
+    const got=await generateImage(full,PLANS[myPlan].imgPx,PLANS[myPlan].imgPx);
     loader.remove();
     if(got.err){addBubble('ai',got.err==='limit'?'تحوت واخد نفس 𓅃 الصور المجانية مسموح بواحدة كل ٤٥ ثانية. استنى '+got.secs+' ثانية واطلبها تاني.':'الصورة متعرفتش تترسم دلوقتي جرب تاني بعد شوية، الاتصال مش رايق.');return}
     const obj=URL.createObjectURL(got.blob);
@@ -1357,6 +1402,29 @@ function pickSpeakVoice(){
    exists keyless). Playback needs no CORS (plain <audio>); text is chunked to
    ~180 chars per request. Device speech is the last-resort fallback only. */
 let ttsAudio=null,ttsSeq=0;
+const VOICE_PRESETS=[
+  {id:'thoth',n:'تحوت (الصوت الأساسي)',r:1},
+  {id:'deep',n:'راجل عميق',r:.86},
+  {id:'calm',n:'راجل هادي',r:.93},
+  {id:'bright',n:'شاب',r:1.08},
+  {id:'soft',n:'ست هادية',r:1.14},
+  {id:'high',n:'ست رفيعة',r:1.24},
+  {id:'kid',n:'طفل',r:1.38},
+  {id:'old',n:'راجل كبير',r:.78}
+];
+let ttsPreset=VOICE_PRESETS[0];
+const voiceQuota=()=>myPlan==='ultra'?7000:5000;
+const VOICE_SAMPLE='أهلاً بيك يا صاحبي، أنا تحوت. دي تجربة الصوت ده.';
+function vqKey(){return 'thoth_voice_'+(me&&me.user)+'_'+new Date().toISOString().slice(0,7)}
+function vqUsed(){let n=0;try{n=parseInt(localStorage.getItem(vqKey())||'0',10)||0}catch(e){}return n}
+function vqLeft(){return Math.max(0,voiceQuota()-vqUsed())}
+function vqTake(n){const u=vqUsed()+n;try{localStorage.setItem(vqKey(),String(u))}catch(e){}
+  try{if(typeof fsSet==='function'&&window.__uid)fsSet('thoth_profiles/'+window.__uid,{voiceUsed:{integerValue:String(u)},voiceMonth:{stringValue:new Date().toISOString().slice(0,7)}},['voiceUsed','voiceMonth'])}catch(e){}
+  const el=document.getElementById('vQuota');if(el)el.textContent=vqLeft().toLocaleString('ar-EG')}
+function vqCheck(t){
+  if(!PLANS[myPlan].voice){toast('Thoth Voice لباقتي Thoth Max وThoth Ultra بس. ارقّي من Upgrade plan');return false}
+  if(t.length>vqLeft()){toast(vqLeft()>0?'باقي ليك '+vqLeft()+' حرف بس الشهر ده، والنص ده أطول. قصّره.':'خلصت '+voiceQuota()+' حرف الصوت للشهر ده. بيتجدد أول الشهر الجاي.');return false}
+  vqTake(t.length);return true}
 function ttsChunks(text){
   const clean=text.replace(/```[\s\S]*?```/g,' ').replace(/[\*_#`>]/g,' ').replace(/\s+/g,' ').trim();
   const bits=clean.split(/(?<=[.!؟?,،؛:])|\n+/);const out=[];let cur='';
@@ -1386,6 +1454,7 @@ function speakOnline(text,onstate){
     if(i>=chunks.length){onstate&&onstate(false);return}
     const a=new Audio();ttsAudio=a;
     a.src=ttsURL(chunks[i++]);
+    try{a.preservesPitch=false;a.mozPreservesPitch=false;a.webkitPreservesPitch=false;a.playbackRate=ttsPreset.r}catch(e){}
     a.onended=()=>{if(my===ttsSeq)playNext()};
     a.onerror=()=>{failed=true;if(my===ttsSeq)onstate&&onstate(false,'error')};
     a.play().catch(()=>{failed=true;if(my===ttsSeq)onstate&&onstate(false,'error')});
@@ -1405,6 +1474,7 @@ function speakDevice(text,onstate){
   speechSynthesis.speak(u);
 }
 function speak(text,onstate){
+  if(!vqCheck(String(text||'')))return;
   stopTTS();
   // online AI voice first; device voice only if the network path fails
   speakOnline(text,(on,err)=>{
@@ -1434,16 +1504,21 @@ function fillVoiceSelect(){
 }
 async function buildVoiceStudio(){
   const v=$('#view-voice');
+  if(!PLANS[myPlan].voice){v.innerHTML=`<div class="panel"><h2><span class="sym">𓅓</span> <span dir="ltr">Thoth Voice</span></h2><p style="line-height:2">توليد الصوت بأصوات كتير ميزة لباقتي <b dir="ltr">Thoth Max</b> و<b dir="ltr">Thoth Ultra</b>. باقتك الحالية: <b dir="ltr">${PLANS[myPlan].name}</b>.</p><button class="btn-gold" id="vUp" style="width:100%">Upgrade plan</button></div>`;$('#vUp').onclick=()=>switchTab('plans');return}
   v.innerHTML=`
   <div class="panel">
-    <h2><span class="sym">𓅓</span> توليد الصوت بالذكاء الاصطناعي</h2>
+    <h2><span class="sym">𓅓</span> <span dir="ltr">Thoth Voice</span></h2>
+    <div class="hint" style="margin:-4px 0 10px">الباقي ليك الشهر ده: <b id="vQuota">${vqLeft().toLocaleString('ar-EG')}</b> حرف من ${voiceQuota().toLocaleString('ar-EG')}. بيتجدد أول كل شهر.</div>
     <div class="field"><label>الكلام (بالعامية المصري عادي)</label>
       <textarea id="vText" rows="3" placeholder="مثال: أهلاً بيك يا صاحبي، عامل ايه النهارده؟"></textarea></div>
     <div class="field"><label>مصدر الصوت</label>
       <select id="vEngine">
-        <option value="online">تحوت أونلاين (صوت عربي AI — شغال من غير أي صوت على جهازك)</option>
+        <option value="online">Thoth Voice (أصوات تحوت، محتاج نت)</option>
         <option value="device">صوت الجهاز (احتياطي، بدون نت)</option>
       </select></div>
+    <div class="field" id="vPresetBox"><label>الصوت</label>
+      <div style="display:flex;gap:8px"><select id="vPreset" style="flex:1">${VOICE_PRESETS.map(x=>'<option value="'+x.id+'">'+x.n+'</option>').join('')}</select><button class="btn-ghost" id="vTry" type="button">▶ جرّب</button></div>
+      <div class="hint" style="margin-top:6px">جرّب الصوت بجملة قصيرة ثابتة. التجربة مش بتتحسب من حروفك.</div></div>
     <div id="vDeviceOpts" class="hidden">
       <div class="row">
         <div class="field"><label>النوع</label>
@@ -1461,15 +1536,18 @@ async function buildVoiceStudio(){
       <div class="wave" id="vWave">${'<i></i>'.repeat(24)}</div>
     </div>
     <div class="row" style="margin-top:12px">
-      <button class="btn-gold" id="vSpeak" style="flex:1">𓅓 اسمع بالذكاء الاصطناعي</button>
+      <button class="btn-gold" id="vSpeak" style="flex:1">𓅓 اسمع بـ Thoth Voice</button>
       <button class="btn-ghost" id="vDl">↓ تحميل</button>
     </div>
     <div class="hint">الصوت الأونلاين بيتولد بالذكاء الاصطناعي على السيرفر ومش محتاج أي صوت متسطب على الموبايل — محتاج نت بس. نطقه عربي فصيح واضح بيقرا العامية المصري كويس، ومفيش صوت مصري خالص مجاني دلوقتي. لو النت فصل، تحوت بيتحول تلقائياً لصوت جهازك. التحميل بيفتح الصوت في تاب جديدة (للنصوص القصيرة).</div>
   </div>`;
   loadVoices();fillVoiceSelect();
+  $('#vTry').onclick=()=>{stopTTS();ttsPreset=VOICE_PRESETS.find(x=>x.id===$('#vPreset').value)||VOICE_PRESETS[0];$('#vWave').classList.add('playing');speakOnline(VOICE_SAMPLE,(on,err)=>{if(err){toast('النت مش رايق');$('#vWave').classList.remove('playing');return}$('#vWave').classList.toggle('playing',on)})};
+  $('#vPreset').onchange=e=>{ttsPreset=VOICE_PRESETS.find(x=>x.id===e.target.value)||VOICE_PRESETS[0]};
   $('#vEngine').onchange=e=>{
+    $('#vPresetBox').classList.toggle('hidden',e.target.value==='device');
     $('#vDeviceOpts').classList.toggle('hidden',e.target.value!=='device');
-    $('#vSpeak').textContent=e.target.value==='device'?'𓅓 اسمع بصوت الجهاز':'𓅓 اسمع بالذكاء الاصطناعي';
+    $('#vSpeak').textContent=e.target.value==='device'?'𓅓 اسمع بصوت الجهاز':'𓅓 اسمع بـ Thoth Voice';
   };
   $('#vGender').onchange=fillVoiceSelect;
   $('#vRate').oninput=e=>$('#vRateV').textContent=e.target.value;
@@ -1477,6 +1555,7 @@ async function buildVoiceStudio(){
   const setWave=on=>$('#vWave').classList.toggle('playing',on);
   const say=()=>{
     const t=$('#vText').value.trim();if(!t){toast('اكتب كلام الأول');return}
+    if($('#vEngine').value!=='device'&&!vqCheck(t))return;
     stopTTS();
     if($('#vEngine').value==='device'){speakDevice(t,on=>setWave(on));return}
     speakOnline(t,(on,err)=>{
@@ -1491,6 +1570,7 @@ async function buildVoiceStudio(){
     const t=$('#vText').value.trim();if(!t){toast('اكتب كلام الأول');return}
     const chunks=ttsChunks(t);
     if(chunks.length>1){toast('التحميل للنصوص القصيرة — قسّم الكلام وحمّل على جزئين');return}
+    if(!vqCheck(t))return;
     window.open(ttsURL(chunks[0]),'_blank');
   };
 }
@@ -1567,7 +1647,9 @@ function buildImageStudio(){
     let full=await enhanceImagePrompt(p);
     if(!full)full=p+', highly detailed, cinematic lighting';
     loader.querySelector('.lt').textContent='تحوت بيرسم';
-    const got=await generateImage(full,w,h);
+    const sc=PLANS[myPlan].imgPx/1024,W2=Math.round(w*sc/8)*8,H2=Math.round(h*sc/8)*8;
+    if((myPlan==='max'||myPlan==='ultra'))full+=', ultra detailed, 8k, masterpiece, sharp focus';
+    const got=await generateImage(full,W2,H2);
     loader.remove();
     if(got.err){res.innerHTML=`<div class="empty">${got.err==='limit'?'تحوت واخد نفس 𓅃 الصور المجانية مسموح بواحدة كل ٤٥ ثانية. استنى '+got.secs+' ثانية وجرب تاني.':'الرسم محتاج نت جرب تاني بعد شوية'}</div>`;return}
     const obj=URL.createObjectURL(got.blob);
