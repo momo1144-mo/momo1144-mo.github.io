@@ -1,4 +1,4 @@
-const CACHE='thoth-v310';
+const CACHE='thoth-v320';
 const FONTS=['amiri','tajawal'];
 const SHELL=['./','./index.html','./manifest.json','./fonts.css','./bg.jpg','./wall.png','./icon-192.png','./icon-512.png','./icon-180.png','./vendor/firebase-bundle.js'];
 self.addEventListener('install',e=>{e.waitUntil(
