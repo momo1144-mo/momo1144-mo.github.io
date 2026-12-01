@@ -63,7 +63,7 @@ footer b{color:var(--white)}
     <h1>تحوت</h1>
     <div class="en">THOTH</div>
     <p class="sub">مساعدك الذكي المصري. نزّله على موبايلك أو كمبيوترك، واستخدم نفس الحساب في كل مكان.</p>
-    <span class="ver" id="ver">النسخة 3.0.1</span>
+    <span class="ver" id="ver">النسخة 3.0.2</span>
   </div>
 
   <div class="grid">
@@ -71,14 +71,14 @@ footer b{color:var(--white)}
       <h2>أندرويد</h2>
       <div class="meta" id="apkMeta">ملف APK، حوالي 3 ميجا. أندرويد 8 أو أحدث.</div>
       <ul><li>نزّل الملف وافتحه من الإشعارات أو من تطبيق الملفات.</li><li>هيسألك تسمح بالتثبيت من المتصفح، دي خطوة عادية لأي تطبيق من برّه المتجر.</li></ul>
-      <a class="btn" id="apk" href="https://github.com/momo1144-mo/thoth/releases/download/v3.0.1/Thoth-3.0.1.apk">نزّل نسخة أندرويد</a>
+      <a class="btn" id="apk" href="https://github.com/momo1144-mo/thoth/releases/download/v3.0.2/Thoth-3.0.2.apk">نزّل نسخة أندرويد</a>
         <div class="dcount" id="dc-thoth-apk"></div>
     </div>
     <div class="card">
       <h2>ويندوز</h2>
       <div class="meta" id="exeMeta">برنامج تثبيت، حوالي 76 ميجا. ويندوز 10 أو 11 (64 بت).</div>
       <ul><li>شغّل الملف واتبع المعالج.</li><li>بيعمل اختصار على سطح المكتب وفي قايمة ابدأ، وفيه إلغاء تثبيت من إعدادات ويندوز.</li></ul>
-      <a class="btn" id="exe" href="https://github.com/momo1144-mo/thoth/releases/download/v3.0.1/Thoth-Setup-3.0.1.exe">نزّل نسخة ويندوز</a>
+      <a class="btn" id="exe" href="https://github.com/momo1144-mo/thoth/releases/download/v3.0.2/Thoth-Setup-3.0.2.exe">نزّل نسخة ويندوز</a>
         <div class="dcount" id="dc-thoth-exe"></div>
     </div>
   </div>
@@ -201,7 +201,7 @@ footer b{color:var(--white)}
       try{var c=localStorage.getItem(key);if(c){fn(JSON.parse(c).v);}}catch(e){}
     });
   }
-  get('dc_thoth','https://api.github.com/repos/momo1144-mo/thoth/releases/tags/v3.0.1',function(a){
+  get('dc_thoth','https://api.github.com/repos/momo1144-mo/thoth/releases/tags/v3.0.2',function(a){
     put('dc-thoth-apk',sum(a,function(n){return n==='Thoth-3.0.apk';}));
     put('dc-thoth-exe',sum(a,function(n){return n==='Thoth-Setup-3.0.exe';}));
   });
