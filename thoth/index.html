@@ -577,8 +577,9 @@ async function fbInit(){
   if(!FIREBASE_CONFIG)return null;
   if(_fb)return _fb;
   await loadFbSdk();
-  const a=FBS.getAuth(FBS.initializeApp(FIREBASE_CONFIG));
-  _fb={a,
+  const _app=FBS.initializeApp(FIREBASE_CONFIG);
+  const a=FBS.getAuth(_app);
+  _fb={a,db:FBS.getFirestore(_app),doc:FBS.doc,onSnapshot:FBS.onSnapshot,getDoc:FBS.getDoc,
     onState:FBS.onAuthStateChanged,
     signUp:FBS.createUserWithEmailAndPassword,
     signIn:FBS.signInWithEmailAndPassword,
@@ -623,7 +624,6 @@ async function fbStartAuth(mode){
       return;
     }
     me={user:email.toLowerCase(),name:cred.user.displayName||email.split('@')[0]};
-    localStorage.setItem('thoth_session',me.user);
     toast('أهلاً بيك يا '+me.name+' 𓅃');
     enterApp();
   }catch(e){err.textContent=fbErr(e)}
@@ -694,17 +694,6 @@ function renderAuthForm(mode){
     body.querySelectorAll('input').forEach(i=>i.addEventListener('keydown',e=>{if(e.key==='Enter')fbStartAuth(mode)}));
     return;
   }
-  body.innerHTML=`
-    <div class="field"><label>اسم المستخدم</label><input id="aUser" dir="ltr" placeholder="مثال: moez123" autocomplete="username"></div>
-    <div class="field"><label>الباسورد</label><input id="aPass" type="password" dir="ltr" placeholder="••••••••" autocomplete="current-password"></div>
-    ${mode==='signup'?`<div class="field"><label>سؤال الأمان (لاسترجاع الباسورد)</label><select id="aSecQ"><option>اسم أول مدرسة دخلتها؟</option><option>اسم أقرب صاحب ليك؟</option><option>اكلك المفضل إيه؟</option></select></div>
-    <div class="field"><label>إجابة السؤال</label><input id="aSecA" placeholder="اكتب الإجابة"></div>`:''}
-    <div class="err" id="aErr"></div>
-    <button class="btn-gold" id="aGo">${mode==='login'?'ادخل':'اعمل الحساب'}</button>
-    ${mode==='login'?'<div style="text-align:center;margin-top:10px"><button class="link-btn" id="aForgot">نسيت الباسورد؟</button></div>':''}`;
-  $('#aGo').onclick=()=>startAuth(mode);
-  if(mode==='login')$('#aForgot').onclick=renderForgot;
-  body.querySelectorAll('input').forEach(i=>i.addEventListener('keydown',e=>{if(e.key==='Enter')startAuth(mode)}));
 }
 function fbRenderForgot(){
   $('#authBody').innerHTML=`
@@ -720,55 +709,6 @@ function fbRenderForgot(){
     catch(e){$('#aErr').textContent=fbErr(e)}
   };
 }
-async function startAuth(mode){
-  const user=$('#aUser').value.trim(), pass=$('#aPass').value, err=$('#aErr');
-  err.textContent='';
-  if(user.length<3){err.textContent='اسم المستخدم ٣ حروف على الأقل';return}
-  if(pass.length<4){err.textContent='الباسورد ٤ حروف على الأقل';return}
-  const key=user.toLowerCase();
-  const hash=await sha256(pass+'::'+key);
-  const existing=await dbGet('users',key);
-  if(mode==='signup'){
-    if(existing){err.textContent='اسم المستخدم ده متاخد على الجهاز ده';return}
-    const secQ=$('#aSecQ').value, secA=$('#aSecA').value.trim();
-    if(secA.length<2){err.textContent='اكتب إجابة سؤال الأمان';return}
-    me={user:key,name:user,hash,secQ,secHash:await sha256(secA.toLowerCase()+'::'+key),created:Date.now()};
-    await dbPut('users',me);
-    toast('أهلاً بيك يا '+user+' 𓅃');
-  }else{
-    if(!existing){err.textContent='مفيش حساب بالاسم ده على الجهاز ده';return}
-    if(existing.hash!==hash){err.textContent='الباسورد غلط';return}
-    me=existing;
-  }
-  localStorage.setItem('thoth_session',key);
-  enterApp();
-}
-function renderForgot(){
-  $('#authBody').innerHTML=`
-    <div class="field"><label>اسم المستخدم</label><input id="aUser" dir="ltr"></div>
-    <div class="err" id="aErr"></div>
-    <button class="btn-gold" id="aNext">التالي</button>
-    <div style="text-align:center;margin-top:8px"><button class="link-btn" id="aBack">رجوع</button></div>`;
-  $('#aBack').onclick=()=>renderAuth('login');
-  $('#aNext').onclick=async()=>{
-    const key=$('#aUser').value.trim().toLowerCase();
-    const u=await dbGet('users',key);
-    if(!u){$('#aErr').textContent='مفيش حساب بالاسم ده على الجهاز ده';return}
-    $('#authBody').innerHTML=`
-      <div class="field"><label>سؤال الأمان: ${esc(u.secQ||'')}</label><input id="aSecA" placeholder="الإجابة"></div>
-      <div class="field"><label>الباسورد الجديد</label><input id="aPass" type="password" dir="ltr"></div>
-      <div class="err" id="aErr"></div>
-      <button class="btn-gold" id="aSet">حفظ الباسورد الجديد</button>`;
-    $('#aSet').onclick=async()=>{
-      const ans=$('#aSecA').value.trim().toLowerCase();
-      if(await sha256(ans+'::'+key)!==u.secHash){$('#aErr').textContent='الإجابة غلط';return}
-      const p=$('#aPass').value;if(p.length<4){$('#aErr').textContent='٤ حروف على الأقل';return}
-      u.hash=await sha256(p+'::'+key);await dbPut('users',u);
-      toast('اتغيرت ادخل بالباسورد الجديد');renderAuth('login');
-    };
-  };
-}
-
 /* ---------- app shell ---------- */
 function enterApp(){
   app.innerHTML=`
@@ -818,7 +758,8 @@ async function renderDrawerChats(){
     box.appendChild(it);
   });
 }
-function doLogout(){localStorage.removeItem('thoth_session');
+function doLogout(){try{if(__planUnsub){__planUnsub();__planUnsub=null}if(__subUnsub){__subUnsub();__subUnsub=null}__subCode='';__planDoc=null}catch(e){}
+  localStorage.removeItem('thoth_session');
   if(FIREBASE_CONFIG&&_fb)_fb.out(_fb.a).catch(()=>{});
   me=null;renderAuth('login')}
 function switchTab(t){
@@ -826,7 +767,8 @@ function switchTab(t){
   closeDrawer();
   ['chat','texts','image','voice','history','plans'].forEach(v=>$('#view-'+v).classList.toggle('hidden',v!==t));
   if(t==='history')renderHistory();
-  if(t==='plans')renderPlans();
+  if(t==='plans'){renderPlans();const vk='thoth_planlastv_'+(me&&me.user);let lv=0;try{lv=Number(localStorage.getItem(vk)||'0')}catch(e){}
+    if(Date.now()-lv>600000){try{localStorage.setItem(vk,String(Date.now()))}catch(e){}verifyPlanRemote()}}
   if(t==='chat')renderDrawerChats();
 }
 
@@ -853,7 +795,7 @@ PLANS.ultra=Object.assign({},PLANS.max,{id:'ultra',name:'Thoth Ultra',tag:'مد�
 let myPlan='basic', remoteTips='', myTcCode='';
 function showTcNotice(){}
 const PRICES={basic:'Free',pro:'150 EGP / month',max:'500 EGP / month',ultra:'مدى الحياة'};
-const WA_PARTS=['1287','9231','12'];
+const WA_PARTS=['1551','1349','46'];
 async function fsTok(){try{const fb=await fbInit();const u=fb&&fb.a.currentUser;return u?await u.getIdToken():null}catch(e){return null}}
 async function fsGet(path){
   const t=await fsTok();if(!t)return null;
@@ -907,36 +849,138 @@ function setPlan(p){
   if(!$('#view-plans').classList.contains('hidden'))renderPlans();
   try{if(typeof buildVoiceStudio==='function'&&$('#view-voice'))buildVoiceStudio()}catch(e){}
 }
-async function initPlan(){
-  let cached=null;try{cached=localStorage.getItem(planLS())}catch(e){}
-  (function(){let ok=false;try{const v=localStorage.getItem('thoth_subexp_'+(me&&me.user));if(cached&&(cached==='basic'||(v!==null&&Date.now()<(v==='inf'?Infinity:Number(v)))))ok=true}catch(e){}
-    setPlan(ok?cached:'basic')})();
+/* ---- 3.1 realtime plan listener: instant plan changes ---- */
+let __planUnsub=null,__subUnsub=null,__subCode='',__planDoc=null;
+function commitPlanCache(plan,tcCode,exp){
+  const uk=(me&&me.user)||'';const ck='thoth_plancache_'+uk;
+  const nc={plan:plan,exp:exp,verified:Date.now(),tcCode:plan!=='basic'?tcCode:''};
+  try{localStorage.setItem(ck,JSON.stringify(nc))}catch(e){}
+  myTcCode=nc.tcCode;setPlan(plan);
+  if(!$('#view-plans').classList.contains('hidden'))renderPlans();
+  updateRenewBanner(nc,Date.now());
+}
+function subSnapVerdict(d,now){
+  if(!d)return{keep:false,exp:null};
+  if(d.revoked)return{keep:false,exp:null};
+  const days=parseInt(d.days||'30',10)||30;
+  if(days>=36500)return{keep:true,exp:Infinity};
+  let at=0;const a=d.activatedAt;
+  if(a){if(a.toDate)at=a.toDate().getTime();else if(typeof a==='string')at=Date.parse(a);else if(a.seconds)at=a.seconds*1000;}
+  const exp=at?at+days*86400000:Infinity;
+  return{keep:now<exp,exp};
+}
+function onPlanDoc(d){
+  __planDoc=d||{};
+  let plan=__planDoc.plan?String(__planDoc.plan):'basic';if(!PLANS[plan])plan='basic';
+  let tcCode=__planDoc.tcCode?String(__planDoc.tcCode||''):'';
+  if(plan!=='basic'&&!(tcCode&&/^THS-[A-Z0-9-]{14}$/.test(tcCode))){plan='basic';tcCode='';}
+  if(plan==='basic'){if(__subUnsub){try{__subUnsub()}catch(e){}__subUnsub=null}__subCode='';commitPlanCache('basic','','inf');return}
+  if(tcCode!==__subCode){
+    if(__subUnsub){try{__subUnsub()}catch(e){}}
+    __subCode=tcCode;
+    __subUnsub=_fb.onSnapshot(_fb.doc(_fb.db,'thoth_subs',tcCode),s2=>{try{onSubDoc(tcCode,s2.exists()?s2.data():null)}catch(e){}},()=>{});
+  }
+}
+function onSubDoc(tcCode,d){
+  if(tcCode!==__subCode)return;
+  let plan=__planDoc&&__planDoc.plan?String(__planDoc.plan):'basic';if(!PLANS[plan])plan='basic';
+  if(plan==='basic'){commitPlanCache('basic','','inf');return}
+  const vd=subSnapVerdict(d,Date.now());
+  if(!vd.keep){commitPlanCache('basic','','inf');return}
+  commitPlanCache(plan,tcCode,vd.exp===Infinity?'inf':String(vd.exp));
+}
+async function attachPlanListeners(){
   try{
     const fb=await fbInit();
-    // wait until the auth object has the signed-in user
+    for(let i=0;i<40&&!(fb&&fb.a.currentUser);i++)await new Promise(r=>setTimeout(r,250));
+    const u=fb&&fb.a.currentUser;if(!u)return;window.__uid=u.uid;
+    if(__planUnsub)return;
+    __planUnsub=fb.onSnapshot(fb.doc(fb.db,'thoth_plans',u.uid),s=>{try{onPlanDoc(s.exists()?s.data():null)}catch(e){}},()=>{});
+  }catch(e){}
+}
+async function weeklyExtras(){
+  const uk=(me&&me.user)||'';const wk='thoth_weekly_'+uk;const now=Date.now();
+  let last=0;try{last=Number(localStorage.getItem(wk)||'0')}catch(e){}
+  if(now-last<7*86400000)return;
+  try{
+    const fb=await fbInit();
     for(let i=0;i<20&&!(fb&&fb.a.currentUser);i++)await new Promise(r=>setTimeout(r,250));
     const u=fb&&fb.a.currentUser;if(!u)return;
-    const doc=await fsGet('thoth_plans/'+u.uid);
-    if(doc&&doc.fields&&doc.fields.plan)setPlan(doc.fields.plan.stringValue);
-    try{const tc=doc&&doc.fields&&doc.fields.tcCode?String(doc.fields.tcCode.stringValue||''):'';
-      myTcCode='';
-      if(myPlan!=='basic'){
-        const ek='thoth_subexp_'+(me&&me.user);let cexp=null;try{const v=localStorage.getItem(ek);if(v!==null)cexp=v==='inf'?Infinity:Number(v)}catch(e){}
-        const res=(tc&&/^THS-[A-Z0-9-]{14}$/.test(tc))?await fsGetStatus('thoth_subs/'+tc):{st:'none'};
-        const vd=subVerdict(res,cexp,Date.now());
-        if(vd.keep){myTcCode=tc;try{if(res.st==='ok')localStorage.setItem(ek,vd.exp===Infinity?'inf':String(vd.exp))}catch(e){}}
-        else{myTcCode='';setPlan('basic');try{if(res.st!=='net')localStorage.removeItem(ek)}catch(e){}}
-      }
-      if(!$('#view-plans').classList.contains('hidden'))renderPlans()}catch(e){}
-    fsSet('thoth_profiles/'+u.uid,{email:sv(u.email),name:sv(u.displayName||''),platform:sv(window.ThothNative?'apk':(window.ThothDesktop?'exe':'web')),ver:sv('3.0.3'),lastSeen:{timestampValue:new Date().toISOString()}},['email','name','platform','ver','lastSeen']);
-    window.__uid=u.uid;
+    try{localStorage.setItem(wk,String(now))}catch(e){}
+    try{fsSet('thoth_profiles/'+u.uid,{email:sv(u.email),name:sv(u.displayName||''),platform:sv(window.ThothNative?'apk':(window.ThothDesktop?'exe':'web')),ver:sv('3.1.0'),lastSeen:{timestampValue:new Date().toISOString()}},['email','name','platform','ver','lastSeen'])}catch(e){}
     try{const pd=await fsGet('thoth_profiles/'+u.uid);const f=pd&&pd.fields;
       if(f&&f.voiceUsed&&f.voiceMonth&&f.voiceMonth.stringValue===new Date().toISOString().slice(0,7)){const srv=parseInt(f.voiceUsed.integerValue||'0',10)||0;if(srv>vqUsed()){try{localStorage.setItem(vqKey(),String(srv))}catch(e){}const el=document.getElementById('vQuota');if(el)el.textContent=vqLeft().toLocaleString('ar-EG')}}}catch(e){}
-    const tips=await fsGet('thoth_config/tips');
-    const pr=await fsGet('thoth_config/prices');
-    if(pr&&pr.fields){for(const k of ['pro','max'])if(pr.fields[k]&&pr.fields[k].stringValue)PRICES[k]=String(pr.fields[k].stringValue).slice(0,30)}
-    if(tips&&tips.fields&&tips.fields.text)remoteTips=String(tips.fields.text.stringValue||'').slice(0,1500);
+    try{const tips=await fsGet('thoth_config/tips');const pr=await fsGet('thoth_config/prices');
+      if(pr&&pr.fields){for(const k of ['pro','max'])if(pr.fields[k]&&pr.fields[k].stringValue)PRICES[k]=String(pr.fields[k].stringValue).slice(0,30)}
+      if(tips&&tips.fields&&tips.fields.text)remoteTips=String(tips.fields.text.stringValue||'').slice(0,1500)}catch(e){}
   }catch(e){}
+}
+async function initPlan(){
+  // 3.1: realtime plan listener - plan changes (upgrade/downgrade/revoke) land
+  // instantly while the app is open and on first attach after open. The local
+  // cache is the offline fallback. Tips/prices/profile ping run once a week.
+  const uk=(me&&me.user)||'';const ck='thoth_plancache_'+uk;
+  let cache=null;try{cache=JSON.parse(localStorage.getItem(ck)||'null')}catch(e){}
+  const now=Date.now();
+  let show='basic';
+  if(cache&&cache.plan&&PLANS[cache.plan]){
+    const exp=cache.exp==='inf'?Infinity:Number(cache.exp);
+    if(cache.plan==='basic'||now<exp)show=cache.plan;
+  }
+  setPlan(show);
+  myTcCode=(cache&&cache.tcCode&&show!=='basic')?cache.tcCode:'';
+  updateRenewBanner(cache,now);
+  weeklyExtras();
+  attachPlanListeners();
+}
+let __verifying=false;
+async function verifyPlanRemote(){
+  if(__verifying)return;__verifying=true;
+  try{
+    const uk=(me&&me.user)||'';const ck='thoth_plancache_'+uk;
+    let cache=null;try{cache=JSON.parse(localStorage.getItem(ck)||'null')}catch(e){}
+    const fb=await fbInit();
+    for(let i=0;i<20&&!(fb&&fb.a.currentUser);i++)await new Promise(r=>setTimeout(r,250));
+    const u=fb&&fb.a.currentUser;if(!u)return;
+    window.__uid=u.uid;
+    const doc=await fsGet('thoth_plans/'+u.uid);
+    if(doc===null)return; // network hiccup: keep the cache, try next time
+    let plan=(doc.fields&&doc.fields.plan)?String(doc.fields.plan.stringValue):'basic';
+    if(!PLANS[plan])plan='basic';
+    let tcCode=(doc.fields&&doc.fields.tcCode)?String(doc.fields.tcCode.stringValue||''):'';
+    let exp='inf';
+    if(plan!=='basic'){
+      if(!(tcCode&&/^THS-[A-Z0-9-]{14}$/.test(tcCode))){plan='basic';tcCode='';}
+      else{
+        const res=await fsGetStatus('thoth_subs/'+tcCode);
+        const cexp=cache&&cache.exp!=null?(cache.exp==='inf'?Infinity:Number(cache.exp)):null;
+        const vd=subVerdict(res,cexp,Date.now());
+        if(!vd.keep){plan='basic';tcCode='';}
+        else exp=vd.exp===Infinity?'inf':String(vd.exp);
+      }
+    }
+    const nc={plan:plan,exp:exp,verified:Date.now(),tcCode:plan!=='basic'?tcCode:''};
+    try{localStorage.setItem(ck,JSON.stringify(nc))}catch(e){}
+    myTcCode=nc.tcCode;setPlan(plan);
+    if(!$('#view-plans').classList.contains('hidden'))renderPlans();
+    updateRenewBanner(nc,Date.now());
+  }catch(e){}finally{__verifying=false}
+}
+function updateRenewBanner(cache,now){
+  const old=$('#renew-banner');if(old)old.remove();
+  if(!cache||!cache.plan||cache.plan==='basic'||cache.plan==='ultra'||cache.exp==='inf')return;
+  const exp=Number(cache.exp);if(!isFinite(exp))return;
+  const left=Math.ceil((exp-now)/86400000);
+  if(left>5)return;
+  const P=PLANS[cache.plan];if(!P)return;
+  const d=document.createElement('div');d.id='renew-banner';
+  d.style.cssText='position:fixed;top:0;left:0;right:0;z-index:999;background:linear-gradient(90deg,#2a1f3d,#3d2a1f);color:#f5e9d0;padding:10px 14px;font-size:14px;display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;text-align:center;border-bottom:1px solid #8a6d3b';
+  const txt=left>0?('باقتك '+P.name+' هتخلص خلال '+left.toLocaleString('ar-EG')+(left===1?' يوم':' يوم')+'. جدّدها مع معز على واتساب.'):('باقتك '+P.name+' خلصت. جدّدها مع معز على واتساب عشان ترجع.');
+  const msg='مرحباً، أنا عايز أجدد باقة '+P.name+' في تحوت.'+(me?'\nالإيميل: '+me.user:'');
+  const href='https://wa.me/'+'20'+WA_PARTS.join('')+'?text='+encodeURIComponent(msg);
+  d.innerHTML='<span>'+txt+'</span><a href="'+href+'" target="_blank" rel="noopener" style="background:#c9a45c;color:#1a1425;padding:6px 14px;border-radius:8px;text-decoration:none;font-weight:bold">تجديد على واتساب</a><button id="renew-x" style="background:none;border:none;color:#c9b489;font-size:18px;cursor:pointer">✕</button>';
+  document.body.appendChild(d);
+  $('#renew-x').onclick=()=>d.remove();
 }
 function waLink(planName){
   const pid=PLAN_ORDER.find(k=>PLANS[k].name===planName);const msg='مرحباً، أنا عايز أشترك في باقة '+planName+' ('+PRICES[pid]+') في تحوت.'+(me?'\nالإيميل: '+me.user:'');
@@ -2036,9 +2080,8 @@ async function renderHistory(){
     if('serviceWorker'in navigator)0;
     return;
   }
-  const key=localStorage.getItem('thoth_session');
-  if(key){const u=await dbGet('users',key);if(u){me=u;enterApp();return}}
   renderAuth('login');
+  try{document.getElementById('aErr').textContent='النسخة دي مش متظبطة — نزّل آخر نسخة من موقع تحوت'}catch(e){}
   if('serviceWorker'in navigator)0;
 })();
 </script>
