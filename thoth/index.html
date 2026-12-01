@@ -928,7 +928,7 @@ async function initPlan(){
         else{myTcCode='';setPlan('basic');try{if(res.st!=='net')localStorage.removeItem(ek)}catch(e){}}
       }
       if(!$('#view-plans').classList.contains('hidden'))renderPlans()}catch(e){}
-    fsSet('thoth_profiles/'+u.uid,{email:sv(u.email),name:sv(u.displayName||''),platform:sv(window.ThothNative?'apk':(window.ThothDesktop?'exe':'web')),ver:sv('3.0.2'),lastSeen:{timestampValue:new Date().toISOString()}},['email','name','platform','ver','lastSeen']);
+    fsSet('thoth_profiles/'+u.uid,{email:sv(u.email),name:sv(u.displayName||''),platform:sv(window.ThothNative?'apk':(window.ThothDesktop?'exe':'web')),ver:sv('3.0.3'),lastSeen:{timestampValue:new Date().toISOString()}},['email','name','platform','ver','lastSeen']);
     window.__uid=u.uid;
     try{const pd=await fsGet('thoth_profiles/'+u.uid);const f=pd&&pd.fields;
       if(f&&f.voiceUsed&&f.voiceMonth&&f.voiceMonth.stringValue===new Date().toISOString().slice(0,7)){const srv=parseInt(f.voiceUsed.integerValue||'0',10)||0;if(srv>vqUsed()){try{localStorage.setItem(vqKey(),String(srv))}catch(e){}const el=document.getElementById('vQuota');if(el)el.textContent=vqLeft().toLocaleString('ar-EG')}}}catch(e){}
@@ -1283,11 +1283,12 @@ function searchContext(results){
 const TIER_MODELS={
   basic:{via:'web',model:'openai-fast'},
   pro:{via:'native',model:'nvidia/nemotron-3-ultra-550b-a55b:free'},
-  max:{via:'native',model:'baidu/ernie-5.5-flash-preview:free'},
-  ultra:{via:'native',model:'baidu/ernie-5.5-flash-preview:free'}};
+  max:{via:'native',model:'nvidia/nemotron-3.5-super-vl:free'},
+  ultra:{via:'native',model:'nvidia/nemotron-3.5-super-vl:free'}};
 function tierModel(){const t=TIER_MODELS[myPlan]||TIER_MODELS.basic;return t}
 /* v3.0.2: silent model failover - a limited/failed route never reaches the user */
 const MODEL_FALLBACKS={
+  'nvidia/nemotron-3.5-super-vl:free':['baidu/ernie-5.5-flash-preview:free','nvidia/nemotron-3-ultra-550b-a55b:free','kilo-auto/free'],
   'baidu/ernie-5.5-flash-preview:free':['nvidia/nemotron-3-ultra-550b-a55b:free','kilo-auto/free'],
   'nvidia/nemotron-3-ultra-550b-a55b:free':['baidu/ernie-5.5-flash-preview:free','kilo-auto/free']};
 async function nativeChatChain(model,messages){
