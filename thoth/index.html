@@ -928,7 +928,7 @@ async function initPlan(){
         else{myTcCode='';setPlan('basic');try{if(res.st!=='net')localStorage.removeItem(ek)}catch(e){}}
       }
       if(!$('#view-plans').classList.contains('hidden'))renderPlans()}catch(e){}
-    fsSet('thoth_profiles/'+u.uid,{email:sv(u.email),name:sv(u.displayName||''),platform:sv(window.ThothNative?'apk':(window.ThothDesktop?'exe':'web')),ver:sv('3.0.1'),lastSeen:{timestampValue:new Date().toISOString()}},['email','name','platform','ver','lastSeen']);
+    fsSet('thoth_profiles/'+u.uid,{email:sv(u.email),name:sv(u.displayName||''),platform:sv(window.ThothNative?'apk':(window.ThothDesktop?'exe':'web')),ver:sv('3.0.2'),lastSeen:{timestampValue:new Date().toISOString()}},['email','name','platform','ver','lastSeen']);
     window.__uid=u.uid;
     try{const pd=await fsGet('thoth_profiles/'+u.uid);const f=pd&&pd.fields;
       if(f&&f.voiceUsed&&f.voiceMonth&&f.voiceMonth.stringValue===new Date().toISOString().slice(0,7)){const srv=parseInt(f.voiceUsed.integerValue||'0',10)||0;if(srv>vqUsed()){try{localStorage.setItem(vqKey(),String(srv))}catch(e){}const el=document.getElementById('vQuota');if(el)el.textContent=vqLeft().toLocaleString('ar-EG')}}}catch(e){}
@@ -1272,7 +1272,7 @@ function pickSources(list){
 }
 function needsFresh(t){
   const s=String(t||'');
-  return /(فاز|كسب|خسر|تعادل|نتيجة|نتائج|مباراة|دوري|بطولة|كأس|انتخابات|رئيس|سعر|أسعار|دولار|جنيه|دلوقتي|حاليًا|حاليا|أخبار|امتى|إمتى|متى|موعد|إصدار|نسخة|فيلم|مسلسل|طقس|زلزال|حادث|وفاة|توف[يى]|استقال|أعلن|الجديد|الأحدث|أحدث)/i.test(s)
+  return /(فاز|كسب|خسر|تعادل|نتيجة|نتائج|مباراة|دوري|بطولة|كأس|انتخابات|رئيس|محافظ|وزير|سعر|أسعار|دولار|جنيه|دلوقتي|حاليًا|حاليا|أخبار|امتى|إمتى|متى|موعد|إصدار|نسخة|فيلم|مسلسل|طقس|زلزال|حادث|وفاة|توف[يى]|استقال|أعلن|الجديد|الأحدث|أحدث)/i.test(s)
     || /(who won|winner|latest|current|news|price|today|tonight|when (is|did|will)|score|result|match|election|release date|version|202[5-9])/i.test(s);
 }
 function searchContext(results){
@@ -1280,17 +1280,37 @@ function searchContext(results){
     results.map((r,i)=>(i+1)+'. '+r.title+'\n'+r.snippet+'\n'+r.url).join('\n\n');
 }
 
-function rateLimitMsg(r){
-  const ra=r&&r.headers?r.headers.get('Retry-After'):null;
-  const secs=ra?ra:'٤٥';
-  return 'تحوت واخد نفس 𓅃 السيرفر المجاني بيسمح برد كل ٤٥ ثانية تقريباً. استنى '+secs+' ثانية وابعتلي تاني.';
-}
 const TIER_MODELS={
   basic:{via:'web',model:'openai-fast'},
   pro:{via:'native',model:'nvidia/nemotron-3-ultra-550b-a55b:free'},
   max:{via:'native',model:'baidu/ernie-5.5-flash-preview:free'},
   ultra:{via:'native',model:'baidu/ernie-5.5-flash-preview:free'}};
 function tierModel(){const t=TIER_MODELS[myPlan]||TIER_MODELS.basic;return t}
+/* v3.0.2: silent model failover - a limited/failed route never reaches the user */
+const MODEL_FALLBACKS={
+  'baidu/ernie-5.5-flash-preview:free':['nvidia/nemotron-3-ultra-550b-a55b:free','kilo-auto/free'],
+  'nvidia/nemotron-3-ultra-550b-a55b:free':['baidu/ernie-5.5-flash-preview:free','kilo-auto/free']};
+async function nativeChatChain(model,messages){
+  const chain=[model].concat(MODEL_FALLBACKS[model]||['kilo-auto/free']);
+  for(const m of chain){try{const out=await nativeChat(m,messages);if(out&&String(out).trim())return out}catch(e){}}
+  return null;
+}
+function cleanQuery(t){
+  let s=String(t||' ').replace(/[؟?!.…،,]+/g,' ').replace(/\s+/g,' ').trim();
+  const F=/^(بص|بقى|طيب|تمام|يا تحوت|يا ثوت|اسمع|لو سمحت|لو سمحتي|ممكن|معلش|أنا|انا|عايز|عاوز|عايزك|عاوزك|عايزة|عاوزة|تقولي|تقول لي|تقوليلي|قولي|قول لي|قوليلي|وريني|ورني|اعرفني|عرفني|بقولك|يا معلم|يا باشا|ايه هو|ايه هي|إيه هو|إيه هي|ايه|إيه|مين هو|مين هي|هو ايه|هي ايه|هو|هي)\s+/;
+  for(let i=0;i<5;i++){const p0=s;s=s.replace(F,'');if(s===p0)break}
+  return s.trim().slice(0,110);
+}
+function coreQuery(t){
+  const stop=new Set(['في','من','على','عن','الي','إلى','اللي','ده','دي','دلوقتي','للعام','عام','بتوع','بتاع','كده','او','أو','لو','كل','ايه','إيه','مين','هو','هي','the','a','an','of','in','on','is','are','what','who']);
+  const w=String(t||'').split(/\s+/).filter(x=>x.length>1&&!stop.has(x));
+  return w.slice(0,7).join(' ').slice(0,110);
+}
+async function thothWebSearchR(q){
+  let sr=await thothWebSearch(q);
+  if(sr&&sr.error==='limited'){await new Promise(rs=>setTimeout(rs,5400));sr=await thothWebSearch(q)}
+  return sr;
+}
 async function nativeChat(model,messages){
   const clean=messages.filter(m=>m&&m.role&&m.content!=null).map(m=>({role:m.role,content:m.content}));
   try{
@@ -1340,7 +1360,7 @@ async function askThothStream(messages,feed,opts){
   const retryOnLimit=!!(opts&&opts.retryOnLimit);
   const tm=tierModel();
   if(tm.via==='native'){
-    const out=await nativeChat(tm.model,messages);
+    const out=await nativeChatChain(tm.model,messages);
     if(out&&typeof out==='string'&&out.trim()){const clean=cleanAnswer(out);for(const ch of clean)feed.q.push(ch);feed.done=true;return clean}
   }
   try{
@@ -1350,11 +1370,9 @@ async function askThothStream(messages,feed,opts){
         ...(useSearch?{tools:SEARCH_TOOLS,tool_choice:'auto'}:{})})
     });
     if(r&&r.status===402){
-      if(retryOnLimit){const secs=Math.min(parseInt(r.headers.get('Retry-After')||'45',10)||45,75);
-        await new Promise(rs=>setTimeout(rs,(secs+2)*1000));
+      if(retryOnLimit){await new Promise(rs=>setTimeout(rs,2500));
         return askThothStream(messages,feed,{search:useSearch,retryOnLimit:false});}
-      feed.err='limit';
-      const m=rateLimitMsg(r);for(const ch of m)feed.q.push(ch);feed.done=true;return m}
+      feed.err='busy';feed.done=true;return null}
     if(!r.ok||!r.body)throw 0;
     const reader=r.body.getReader();const dec=new TextDecoder();let buf='';let full='';
     let tcId='',tcName='',tcArgs='';
@@ -1380,7 +1398,7 @@ async function askThothStream(messages,feed,opts){
       let q='';try{q=JSON.parse(tcArgs||'{}').query||''}catch(e){}
       if(q){feed.done=true;return{search:q,id:tcId||'call_1'}}
     }
-    if(/^Free limit reached/i.test(full))full='تحوت واخد نفس. استنى حوالي دقيقة وابعتلي تاني.';
+    if(/^Free limit reached/i.test(full)){feed.err='busy';feed.done=true;return null}
     if(full){feed.done=true;return full}
     throw 0;
   }catch(e){
@@ -1389,11 +1407,11 @@ async function askThothStream(messages,feed,opts){
         method:'POST',headers:{'Content-Type':'application/json'},
         body:JSON.stringify({model:'openai-fast',messages})
       });
-      if(r2.status===402){feed.err='limit';const m2=rateLimitMsg(r2);for(const ch of m2)feed.q.push(ch);feed.done=true;return m2}
+      if(r2.status===402){feed.err='busy';feed.done=true;return null}
       if(!r2.ok)throw 0;
       let raw=(await r2.text()).trim(),ans=raw;
       try{ans=JSON.parse(raw).choices[0].message.content.trim()}catch(pe){}
-      if(/^Free limit reached/i.test(ans))ans='تحوت واخد نفس. استنى حوالي دقيقة وابعتلي تاني.';
+      if(/^Free limit reached/i.test(ans)){feed.err='busy';feed.done=true;return null}
       for(const ch of ans)feed.q.push(ch);
       feed.done=true;return ans;
     }catch(e2){feed.err=(navigator&&navigator.onLine===false)?'offline':'busy';feed.done=true;return null}
@@ -1552,7 +1570,7 @@ async function sendChat(){
     loader.querySelector('.lt').textContent='تحوت بيرسم';
     const got=await generateImage(full,PLANS[myPlan].imgPx,PLANS[myPlan].imgPx);
     loader.remove();
-    if(got.err){addBubble('ai',got.err==='limit'?'تحوت واخد نفس 𓅃 الصور المجانية مسموح بواحدة كل ٤٥ ثانية. استنى '+got.secs+' ثانية واطلبها تاني.':'الصورة متعرفتش تترسم دلوقتي جرب تاني بعد شوية، الاتصال مش رايق.');return}
+    if(got.err){addBubble('ai','الصورة متعرفتش تترسم دلوقتي جرب تاني بعد شوية، الاتصال مش رايق.');return}
     const obj=URL.createObjectURL(got.blob);
     addBubble('ai','اتفضل يا باشا 𓇳',{type:'image',url:obj});
     dbPut('media',{id:uid(),owner:me.user,type:'image',prompt,url:got.url||obj,ts:Date.now()});
@@ -1570,7 +1588,8 @@ async function sendChat(){
     if(needsFresh(t)){
       // سؤال عن حدث/معلومة حالية: بحث أولاً ثم رد واحد فقط (أسرع وأدق من دورين)
       b.querySelector('.lt').textContent='تحوت بيفكر';scroll.scrollTop=scroll.scrollHeight;
-      const sr=await thothWebSearch(String(t).slice(0,120));
+      let sr=await thothWebSearchR(cleanQuery(t));
+      if(!(sr&&sr.ok&&sr.results&&sr.results.length)){const cq=coreQuery(cleanQuery(t));if(cq&&cq!==cleanQuery(t))sr=await thothWebSearchR(cq)}
       srcList=pickSources(sr&&sr.ok?sr.results:[]);
       const msgsF=[{role:'system',content:sysTxt},...hist];
       const lastUF=msgsF[msgsF.length-1];
@@ -1579,7 +1598,7 @@ async function sendChat(){
       if(noSrc){
         const pickMsgs=[{role:'system',content:'اكتب بس رابط الصفحة الرسمية اللي بتعرض أحدث إصدار/حالة حالية (صفحة الفهرس أو التنزيلات الرسمية، مش صفحة إصدار واحد قديم). سطر واحد بالشكل: OPEN: https://... ولو مش عارف اكتب NONE.'},{role:'user',content:String(t).slice(0,200)}];
         let pick=null;
-        if(tierModel().via==='native')pick=await nativeChat(tierModel().model,pickMsgs);
+        if(tierModel().via==='native')pick=await nativeChatChain(tierModel().model,pickMsgs);
         else{const f2={q:[],done:false};const r2=await askThothStream(pickMsgs,f2,{});pick=typeof r2==='string'?r2:null}
         const mu=pick&&String(pick).match(/OPEN:\s*(https:\/\/[^\s)]+)/i);
         const page=mu?await openPage(mu[1]):null;
@@ -1607,7 +1626,7 @@ async function sendChat(){
     if(ans&&typeof ans==='object'&&ans.search){
       // Thoth decided on its own to search the web: one tool round, then the final answer
       b.querySelector('.lt').textContent='تحوت بيفكر';scroll.scrollTop=scroll.scrollHeight;
-      const sr=await thothWebSearch(ans.search);
+      const sr=await thothWebSearchR(ans.search);
       srcList=pickSources(sr&&sr.ok?sr.results:[]);
       const msgs2=[{role:'system',content:sysTxt},...hist];
       const lastU=msgs2[msgs2.length-1];
@@ -1623,9 +1642,8 @@ async function sendChat(){
     }
     if(!ans){b.remove();
       const why=(feed&&feed.err)||'busy';
-      addBubble('ai',why==='limit'?'تحوت مشغول شوية 𓅃 حدّ الخدمة المجانية بيسمح برد كل حوالي ٤٥ ثانية. استنى لحظة وابعتلي تاني، مش مشكلة نت عندك.'
-        :why==='offline'?'مفيش اتصال بالإنترنت عندك دلوقتي — راجع الشبكة وابعتلي تاني.'
-        :'السيرفر مشغول دلوقتي 𓅃 مش مشكلة في نتك. جرب تبعت تاني بعد لحظات.');
+      addBubble('ai',why==='offline'?'مفيش اتصال بالإنترنت عندك دلوقتي — راجع الشبكة وابعتلي تاني.'
+        :'تحوت مش رايق دلوقتي 𓅃 ابعتلي تاني.');
       return}
     b.classList.remove('streaming');b.classList.add('settle');setTimeout(()=>b.classList.remove('settle'),1100);
     renderRich(b,ans);
@@ -1815,7 +1833,7 @@ async function buildVoiceStudio(){
       <button class="btn-gold" id="vSpeak" style="flex:1">𓅓 اسمع بـ Thoth Voice</button>
       <button class="btn-ghost" id="vDl">↓ تحميل</button>
     </div>
-    <div class="hint">الصوت الأونلاين بيتولد بالذكاء الاصطناعي على السيرفر ومش محتاج أي صوت متسطب على الموبايل — محتاج نت بس. نطقه عربي فصيح واضح بيقرا العامية المصري كويس، ومفيش صوت مصري خالص مجاني دلوقتي. لو النت فصل، تحوت بيتحول تلقائياً لصوت جهازك. التحميل بيفتح الصوت في تاب جديدة (للنصوص القصيرة).</div>
+    <div class="hint">الصوت الأونلاين بيتولد بالذكاء الاصطناعي ومش محتاج أي صوت متسطب على الموبايل — محتاج نت بس. نطقه عربي فصيح واضح بيقرا العامية المصري كويس، ومفيش صوت مصري خالص مجاني دلوقتي. لو النت فصل، تحوت بيتحول تلقائياً لصوت جهازك. التحميل بيفتح الصوت في تاب جديدة (للنصوص القصيرة).</div>
   </div>`;
   loadVoices();fillVoiceSelect();
   $('#vTry').onclick=()=>{stopTTS();ttsPreset=VOICE_PRESETS.find(x=>x.id===$('#vPreset').value)||VOICE_PRESETS[0];$('#vWave').classList.add('playing');speakOnline(VOICE_SAMPLE,(on,err)=>{if(err){toast('النت مش رايق');$('#vWave').classList.remove('playing');return}$('#vWave').classList.toggle('playing',on)})};
@@ -1926,7 +1944,7 @@ function buildImageStudio(){
     if((myPlan==='max'||myPlan==='ultra'))full+=', ultra detailed, 8k, masterpiece, sharp focus';
     const got=await generateImage(full,W2,H2);
     loader.remove();
-    if(got.err){res.innerHTML=`<div class="empty">${got.err==='limit'?'تحوت واخد نفس 𓅃 الصور المجانية مسموح بواحدة كل ٤٥ ثانية. استنى '+got.secs+' ثانية وجرب تاني.':'الرسم محتاج نت جرب تاني بعد شوية'}</div>`;return}
+    if(got.err){res.innerHTML=`<div class="empty">الرسم محتاج نت جرب تاني بعد شوية</div>`;return}
     const obj=URL.createObjectURL(got.blob);
     res.innerHTML=`<div class="frame-gold" style="max-width:100%"><img src="${obj}" alt="${esc(p)}"></div>
       <button class="btn-gold" style="max-width:280px" id="iDl">↓ تحميل الصورة</button>`;
