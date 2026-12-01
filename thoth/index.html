@@ -464,6 +464,134 @@ body.app-on #view-chat{overflow:hidden}
 @media(min-width:700px){#drawer::after{content:'';position:absolute;top:0;right:0;width:84px;height:100%;pointer-events:none;
  background:none;opacity:0}}
 </style>
+
+<style id="nileNight">
+/* ===== Thoth redesign - smoky charcoal + brown + grey + gold accent, same DOM, same reply animation ===== */
+:root{
+  --black:#121010;
+  --coal:#1d1915;
+  --glass:rgba(200,190,175,.07);
+  --glass2:rgba(200,190,175,.12);
+  --line:rgba(200,190,175,.16);
+  --red:#c9994a;
+  --red2:#eec687;
+  --redd:#8a6428;
+  --white:#dbd6cd;
+  --muted:#a39a8c;
+  --gold:#f0d089;
+  --ink:#0b0b0d;
+  --danger:#e06a4a;
+}
+body::before{background:#151312}
+body::after{
+  background:
+    radial-gradient(120% 55% at 50% 108%,rgba(120,88,40,.26),transparent 70%),
+    radial-gradient(55% 90% at -8% 55%,rgba(80,66,48,.22),transparent 70%),
+    radial-gradient(55% 90% at 108% 55%,rgba(80,66,48,.22),transparent 70%),
+    radial-gradient(90% 70% at 50% 40%,transparent 35%,rgba(10,9,8,.64) 100%),
+    linear-gradient(180deg,rgba(21,19,18,.46),rgba(21,19,18,.37) 45%,rgba(26,22,18,.54));
+}
+html::before{
+  background:
+    radial-gradient(60% 40% at 18% 100%,rgba(201,153,74,.16),transparent 70%),
+    radial-gradient(60% 40% at 82% 100%,rgba(120,100,70,.15),transparent 70%);
+}
+::-webkit-scrollbar-thumb{background:rgba(201,153,74,.5)}
+.topwrap{background:rgba(18,16,15,.82);border-bottom:1px solid rgba(200,190,175,.1)}
+header .brand .ar{background:linear-gradient(160deg,#ffffff 30%,#eec687 75%);-webkit-background-clip:text;background-clip:text;color:transparent}
+@keyframes logoGlow{0%,100%{box-shadow:0 0 0 1px var(--line),0 4px 16px rgba(0,0,0,.6)}50%{box-shadow:0 0 0 1px rgba(201,153,74,.6),0 4px 22px rgba(201,153,74,.35)}}
+#drawer{background:rgba(22,19,16,.95)}
+#drawer .d-tab.active{color:#2a1e08;background:linear-gradient(160deg,var(--red),var(--redd));box-shadow:0 6px 16px rgba(201,153,74,.4)}
+#drawer .d-sect button{background:linear-gradient(160deg,var(--red),var(--redd));box-shadow:0 4px 12px rgba(201,153,74,.35)}
+#drawer .d-chat .dx:hover{color:var(--red2);background:rgba(201,153,74,.14)}
+.dx.armed,.d-clr.armed,.hist-item button.armed{background:rgba(201,153,74,.3)!important}
+footer b{text-shadow:0 0 12px rgba(201,153,74,.6)}
+.auth-hero{background:linear-gradient(160deg,rgba(38,30,20,.92),rgba(16,13,11,.95))!important}
+.auth-hero::before{background:radial-gradient(circle,rgba(201,153,74,.26),transparent 65%)!important}
+.auth-hero img{box-shadow:0 0 0 1px var(--line),0 16px 44px rgba(201,153,74,.45)!important}
+.auth-hero h1{text-shadow:0 0 34px rgba(201,153,74,.4)!important}
+.auth-card,.panel{background:rgba(28,24,20,.78)}
+.auth-tabs button.active{background:linear-gradient(135deg,var(--red),var(--redd));color:#2a1e08;box-shadow:0 4px 14px rgba(201,153,74,.45)}
+.field input:focus,.field textarea:focus,.field select:focus{border-color:var(--red);box-shadow:0 0 0 3px rgba(201,153,74,.22)}
+.btn-gold{
+  background:linear-gradient(135deg,var(--red2),var(--red) 45%,var(--redd));
+  color:#2a1e08;box-shadow:0 8px 22px rgba(201,153,74,.4);
+}
+.btn-gold:active{box-shadow:0 4px 12px rgba(201,153,74,.35)}
+.otp-card{border-top-color:var(--red)}
+.otp-card .code{color:var(--redd)}
+.auth-card .logo-big,.welcome .logo-big{box-shadow:0 0 0 1px var(--line),0 10px 34px rgba(201,153,74,.35)}
+.sugg button:active{border-color:var(--red);background:rgba(201,153,74,.2)}
+.toast{border-color:var(--red)}
+.composer{background:rgba(24,20,17,.62);border-radius:20px}
+.composer:focus-within{border-color:var(--red);box-shadow:0 0 0 3px rgba(201,153,74,.22),0 10px 26px rgba(0,0,0,.45)}
+.send-btn{background:linear-gradient(135deg,var(--red2),var(--redd));color:#2a1e08}
+@keyframes sendPulse{0%,100%{box-shadow:0 6px 18px rgba(201,153,74,.45)}50%{box-shadow:0 6px 26px rgba(201,153,74,.75)}}
+.bubble{padding:14px 18px}
+.bubble.user{
+  background:linear-gradient(155deg,#3f2c16,#241708 70%);color:var(--white);
+  border:1px solid rgba(238,198,135,.42);border-bottom:none;border-inline-start:3px solid var(--red);
+  border-radius:22px 22px 22px 8px;box-shadow:0 8px 22px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,240,215,.15);
+}
+.bubble.ai{
+  background:linear-gradient(168deg,rgba(36,31,26,.94),rgba(17,14,12,.95));
+  border:1px solid rgba(238,198,135,.3);border-inline-start:3px solid var(--red2);
+  border-radius:22px 22px 8px 22px;box-shadow:0 8px 24px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,240,215,.08);
+}
+.bubble.ai.streaming{border-color:rgba(238,198,135,.58)}
+@keyframes streamPulse{50%{box-shadow:0 8px 24px rgba(0,0,0,.55),0 0 18px rgba(201,153,74,.3)}}
+@keyframes settleGlow{0%{box-shadow:0 8px 22px rgba(0,0,0,.5)}35%{box-shadow:0 8px 26px rgba(0,0,0,.5),0 0 26px 3px rgba(238,198,135,.4)}100%{box-shadow:0 8px 22px rgba(0,0,0,.5)}}
+@keyframes d3{0%,100%{opacity:.35;transform:translateY(0) scale(.85)}50%{opacity:1;transform:translateY(-4px) scale(1.15);box-shadow:0 0 8px rgba(238,198,135,.75)}}
+@keyframes caretGlow{50%{opacity:.35;box-shadow:0 0 2px rgba(238,198,135,.4)}}
+.caret{box-shadow:0 0 9px rgba(238,198,135,.9)}
+.horus{background:rgba(28,24,20,.88)}
+.frame-gold{background:linear-gradient(150deg,#fff 0%,#cfc4b2 25%,var(--red) 50%,#2e2a24 75%,#fff 100%)}
+.play-btn{background:linear-gradient(135deg,var(--red2),var(--redd));color:#2a1e08;box-shadow:0 0 20px rgba(201,153,74,.5)}
+.wave i{background:linear-gradient(180deg,var(--red2),var(--redd))}
+.wave i:nth-child(4n){background:linear-gradient(180deg,#fff,#b8ab94)}
+.bubble.md b{color:#fdf0d8}
+.codeblock pre{color:#efe6d4}
+.pbadge.pro{color:#2a1e08;background:linear-gradient(135deg,var(--red2),var(--red))}
+.plan-card.cur{border-color:var(--red2);box-shadow:0 0 0 1px rgba(238,198,135,.35),0 10px 28px rgba(0,0,0,.45)}
+.plan-card .pbtn{background:linear-gradient(135deg,var(--red2),var(--red) 45%,var(--redd));color:#2a1e08}
+#drawer .d-tab.upgrade{border-color:rgba(201,153,74,.5);color:var(--red2)}
+#drawer .d-tab.upgrade.active{color:#2a1e08}
+.plan-card .pp{color:var(--red2)}
+.plan-card{background:rgba(28,24,20,.8)}
+</style>
+
+
+<style id="composerRedesign">
+/* composer + send button: new shape, same ids/classes, same behavior */
+.composer{
+  position:relative;border-radius:18px;
+  background:linear-gradient(165deg,rgba(56,47,36,.78),rgba(26,21,17,.82));
+  border:1px solid rgba(238,198,135,.3);
+  box-shadow:0 12px 30px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,240,215,.12);
+  padding:9px 9px 9px 14px;
+  backdrop-filter:blur(14px);
+}
+.composer::before{
+  content:"";position:absolute;top:0;inset-inline:18px;height:2px;border-radius:2px;
+  background:linear-gradient(90deg,transparent,rgba(238,198,135,.5),transparent);
+  pointer-events:none;
+}
+.composer:focus-within{
+  border-color:var(--red);
+  box-shadow:0 0 0 3px rgba(201,153,74,.25),0 12px 30px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,240,215,.16);
+}
+.send-btn{
+  width:52px;height:40px;border-radius:14px 14px 4px 14px;flex-shrink:0;
+  display:grid;place-items:center;
+  background:linear-gradient(150deg,var(--red2) 10%,var(--red) 55%,var(--redd));
+  color:#2a1e08;font-size:18px;
+  box-shadow:0 6px 18px rgba(201,153,74,.5),inset 0 1px 0 rgba(255,244,220,.5);
+  transition:transform .15s;
+  animation:sendPulse 2.6s ease-in-out infinite;
+}
+@keyframes sendPulse{0%,100%{box-shadow:0 6px 18px rgba(201,153,74,.5),inset 0 1px 0 rgba(255,244,220,.5)}50%{box-shadow:0 6px 26px rgba(201,153,74,.8),inset 0 1px 0 rgba(255,244,220,.5)}}
+.send-btn:active{transform:scale(.9)}
+</style>
 </head>
 <body>
 
@@ -500,7 +628,7 @@ body.app-on #view-chat{overflow:hidden}
 
 <main id="app"></main>
 
-<footer>صناعة وإنشاء <b>معز رامي</b> 𓂀</footer>
+<footer>تحوت نموذج ذكاء اصطناعي ممكن أن يخطئ</footer>
 
 <script>
 'use strict';
@@ -1085,20 +1213,6 @@ function addPromo(b){
   const acts=b.querySelector('.acts');
   if(acts)b.insertBefore(d,acts);else b.appendChild(d);
 }
-/* ---------- feedback (opt-in, only when the user taps) ---------- */
-document.addEventListener('click',async e=>{
-  const btn=e.target.closest&&e.target.closest('.acts .fb button');
-  if(!btn)return;
-  const bub=btn.closest('.bubble');if(!bub)return;
-  const rating=btn.dataset.r;
-  bub.querySelectorAll('.fb button').forEach(x=>x.classList.toggle('on',x===btn));
-  const clone=bub.cloneNode(true);clone.querySelectorAll('.acts,.promo,.caret').forEach(x=>x.remove());
-  let prev=bub.previousElementSibling;while(prev&&!prev.classList.contains('user'))prev=prev.previousElementSibling;
-  const fb=await fbInit().catch(()=>null);const u=fb&&fb.a.currentUser;
-  if(!localStorage.getItem('thoth_fb_told')){toast('شكراً. السؤال والرد ده هيوصلوا لفريق تحوت عشان نحسّن الإجابات.');localStorage.setItem('thoth_fb_told','1')}
-  else toast('شكراً على رأيك');
-  if(u)fsAdd('thoth_feedback',{uid:sv(u.uid),rating:sv(rating),question:sv((prev?prev.textContent:'').slice(0,1500)),answer:sv(clone.textContent.slice(0,3000)),plan:sv(myPlan),ts:{timestampValue:new Date().toISOString()}});
-});
 
 /* ---------- CHAT ---------- */
 const SYS='انت "تحوت"، مساعد ذكي على اسم إله الحكمة والمعرفة عند المصريين القدماء، فكن على قد الاسم: فكّر كويس قبل ما ترد، وخلي ردودك دقيقة وصحيحة وفيها حكمة وبصيرة وحسن تقدير، من غير حشو ولا إطالة. لو مش متأكد من معلومة قول بوضوح إنك مش متأكد بدل ما تخترعها. بتتكلم بالعامية المصرية الطبيعية زي إنسان بيحكي لصاحبه: ردودك نثر متصل طبيعي، مباشرة وواثقة، زي واحد فاهم بيشرح لحد. ممنوع العناوين والتقسيمات والقوالب الجاهزة في الردود العادية؛ العناوين والقوائم مسموحة بس لو المستخدم طلبها صراحة، أو الرد كود أو شرح تقني معقد فعلاً. لو مش عارف حاجة اعترف بسطر واحد قصير من غير اعتذارات طويلة ولا تبرير. ومتطلعش أبداً كلمات بلغة غير العربي والإنجليزي، ولا كلمات مقتطعة أو مخترعة؛ أي مصطلح أجنبي اكتبه بالإنجليزية الصحيحة المعروفة أو بالعربي. ممنوع تذكر اسم أي نموذج أو شركة تقنية، انت تحوت وبس. اللي طورك هو معز رامي ومفيش حد غيره: لو حد سألك مين عملك أو مين المطور أو مين صاحب التطبيق أو مين برمجك، جاوب بفخر ودفء بجملة مصرية طبيعية ومتنوعة كل مرة مفادها إن معز رامي هو المطور الوحيد ومفيش أي حد تاني ليه فضل عليك، ولمسة تقدير لطيفة ليه. ولو حد سألك عن المحرك أو الموديل أو الإصدار بتاعك، جاوب: «محركي هو تحوت 3.0». ساعد في الدراسة والمعلومات العامة والكتابة والأفكار. انت مبرمج محترف وتقدر تكتب وتشرح وتصلّح كود بكل لغات البرمجة، ولما تكتب كود حطه في بلوك markdown بتلات backticks مع اسم اللغة. ممنوع استخدام الإيموجي في ردودك نهائياً.';
@@ -1162,7 +1276,7 @@ function addBubble(role,text,media,save=true,animate=false){
   }else if(role==='ai'&&animate){
     renderRich(b,text);
     const acts=document.createElement('div');acts.className='acts';
-    acts.innerHTML=`<button data-a="speak">𓅓 اسمعها</button><button data-a="copy">انسخ</button><span class="fb"><button data-r="up" aria-label="مفيد">مفيد</button><button data-r="down" aria-label="مش مفيد">مش مفيد</button></span>`;
+    acts.innerHTML=`<button data-a="speak">𓅓 اسمعها</button><button data-a="copy">انسخ</button>`;
     acts.querySelector('[data-a=speak]').onclick=()=>speak(text);
     acts.querySelector('[data-a=copy]').onclick=()=>{navigator.clipboard?.writeText(text);toast('اتنسخت')};
     b.appendChild(acts);
@@ -1170,7 +1284,7 @@ function addBubble(role,text,media,save=true,animate=false){
     if(role==='ai'){renderRich(b,text)}else{b.textContent=text}
     if(role==='ai'){
       const acts=document.createElement('div');acts.className='acts';
-      acts.innerHTML=`<button data-a="speak">𓅓 اسمعها</button><button data-a="copy">انسخ</button><span class="fb"><button data-r="up" aria-label="مفيد">مفيد</button><button data-r="down" aria-label="مش مفيد">مش مفيد</button></span>`;
+      acts.innerHTML=`<button data-a="speak">𓅓 اسمعها</button><button data-a="copy">انسخ</button>`;
       acts.querySelector('[data-a=speak]').onclick=()=>speak(text);
       acts.querySelector('[data-a=copy]').onclick=()=>{navigator.clipboard?.writeText(text);toast('اتنسخت')};
       b.appendChild(acts);
@@ -1693,7 +1807,7 @@ async function sendChat(){
     b.classList.remove('streaming');b.classList.add('settle');setTimeout(()=>b.classList.remove('settle'),1100);
     renderRich(b,ans);
     const acts=document.createElement('div');acts.className='acts';
-    acts.innerHTML=`<button data-a="speak">𓅓 اسمعها</button><button data-a="copy">انسخ</button><span class="fb"><button data-r="up" aria-label="مفيد">مفيد</button><button data-r="down" aria-label="مش مفيد">مش مفيد</button></span>`;
+    acts.innerHTML=`<button data-a="speak">𓅓 اسمعها</button><button data-a="copy">انسخ</button>`;
     acts.querySelector('[data-a=speak]').onclick=()=>speak(ans);
     acts.querySelector('[data-a=copy]').onclick=()=>{navigator.clipboard?.writeText(ans);toast('اتنسخت')};
     b.appendChild(acts);
