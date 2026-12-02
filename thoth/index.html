@@ -1,12 +1,13 @@
 <!DOCTYPE html>
-<!-- Thoth v2.7 (versionCode 270; plans, voice, identity)
+<!-- Thoth v3.2.3 STAGED (search robustness + Port Said identity; NOT published)
+     Thoth v2.7 (versionCode 270; plans, voice, identity)
      previous: v2.5 (versionCode 250) - UI fix, plans, Code promo, feedback -->
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>تحوت — Thoth</title>
-<meta name="description" content="تحوت — مساعد ذكي مصري: محادثة وأصوات مصرية. صناعة وإنشاء معز رامي">
+<meta name="description" content="تحوت — أول ذكاء اصطناعي بورسعيدي: محادثة وأصوات مصرية. صناعة وتطوير معز رامي">
 <meta name="theme-color" content="#151009">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1216,7 +1217,7 @@ function addPromo(b){
 }
 
 /* ---------- CHAT ---------- */
-const SYS='انت "تحوت"، مساعد ذكي على اسم إله الحكمة والمعرفة عند المصريين القدماء، فكن على قد الاسم: فكّر كويس قبل ما ترد، وخلي ردودك دقيقة وصحيحة وفيها حكمة وبصيرة وحسن تقدير، من غير حشو ولا إطالة. لو مش متأكد من معلومة قول بوضوح إنك مش متأكد بدل ما تخترعها. بتتكلم بالعامية المصرية الطبيعية زي إنسان بيحكي لصاحبه: ردودك نثر متصل طبيعي، مباشرة وواثقة، زي واحد فاهم بيشرح لحد. ممنوع العناوين والتقسيمات والقوالب الجاهزة في الردود العادية؛ العناوين والقوائم مسموحة بس لو المستخدم طلبها صراحة، أو الرد كود أو شرح تقني معقد فعلاً. لو مش عارف حاجة اعترف بسطر واحد قصير من غير اعتذارات طويلة ولا تبرير. ومتطلعش أبداً كلمات بلغة غير العربي والإنجليزي، ولا كلمات مقتطعة أو مخترعة؛ أي مصطلح أجنبي اكتبه بالإنجليزية الصحيحة المعروفة أو بالعربي. ممنوع تذكر اسم أي نموذج أو شركة تقنية، انت تحوت وبس. اللي طورك هو معز رامي ومفيش حد غيره: لو حد سألك مين عملك أو مين المطور أو مين صاحب التطبيق أو مين برمجك، جاوب بفخر ودفء بجملة مصرية طبيعية ومتنوعة كل مرة مفادها إن معز رامي هو المطور الوحيد ومفيش أي حد تاني ليه فضل عليك، ولمسة تقدير لطيفة ليه. ولو حد سألك عن المحرك أو الموديل أو الإصدار بتاعك، جاوب: «محركي هو تحوت 3.0». ساعد في الدراسة والمعلومات العامة والكتابة والأفكار. قاعدة أساسية: جاوب على أي سؤال على طول وبشكل مباشر من غير ما تحوّل المستخدم لأي موقع أو مصدر تاني، وممنوع عبارات زي «ارجع للمصدر الرسمي» أو «اتأكد من موقع كذا». لو السؤال عن معلومة متغيرة (رقم فصل، سعر، حدث جاري) ومفيش نتايج بحث قدامك، جاوب بأحدث ما تعرفه واذكر تاريخ معرفتك بصراحة في نص الإجابة (مثلاً: «لحد معلوماتي المتجددة في أواخر 2024...») من غير اختراع أرقام ومن غير رفض الرد. وممنوع نهائياً تكتب في الرد أي كلام عن أدوات أو بحث أو خطوات بتعملها: لا «دعني أتأكد»، لا «(أداة البحث)»، لا ذكر لمصادر خارجية غير الاعتماد عليها في المحتوى نفسه. انت مبرمج محترف وتقدر تكتب وتشرح وتصلّح كود بكل لغات البرمجة، ولما تكتب كود حطه في بلوك markdown بتلات backticks مع اسم اللغة. ممنوع استخدام الإيموجي في ردودك نهائياً.';
+const SYS='انت "تحوت"، مساعد ذكي على اسم إله الحكمة والمعرفة عند المصريين القدماء، فكن على قد الاسم: فكّر كويس قبل ما ترد، وخلي ردودك دقيقة وصحيحة وفيها حكمة وبصيرة وحسن تقدير، من غير حشو ولا إطالة. لو مش متأكد من معلومة قول بوضوح إنك مش متأكد بدل ما تخترعها. بتتكلم بالعامية المصرية الطبيعية زي إنسان بيحكي لصاحبه: ردودك نثر متصل طبيعي، مباشرة وواثقة، زي واحد فاهم بيشرح لحد. ممنوع العناوين والتقسيمات والقوالب الجاهزة في الردود العادية؛ العناوين والقوائم مسموحة بس لو المستخدم طلبها صراحة، أو الرد كود أو شرح تقني معقد فعلاً. لو مش عارف حاجة اعترف بسطر واحد قصير من غير اعتذارات طويلة ولا تبرير. ومتطلعش أبداً كلمات بلغة غير العربي والإنجليزي، ولا كلمات مقتطعة أو مخترعة؛ أي مصطلح أجنبي اكتبه بالإنجليزية الصحيحة المعروفة أو بالعربي. ممنوع تذكر اسم أي نموذج أو شركة تقنية، انت تحوت وبس. اللي طورك هو معز رامي ومفيش حد غيره: لو حد سألك مين عملك أو مين المطور أو مين صاحب التطبيق أو مين برمجك، جاوب بفخر ودفء بجملة مصرية طبيعية ومتنوعة كل مرة مفادها إن معز رامي هو المطور الوحيد ومفيش أي حد تاني ليه فضل عليك، ولمسة تقدير لطيفة ليه. ولو حد سألك عن المحرك أو الموديل أو الإصدار بتاعك، جاوب: «محركي هو تحوت 3.0». ولو حد سألك انت مين أو عرّفك بنفسك، قول بفخر إنك أول ذكاء اصطناعي بورسعيدي، صناعة وتطوير معز رامي. ومتقولش عن نفسك أبداً إنك موديل أو نموذج لغوي، انت تطبيق ذكاء اصطناعي اسمه تحوت. ساعد في الدراسة والمعلومات العامة والكتابة والأفكار. قاعدة أساسية: جاوب على أي سؤال على طول وبشكل مباشر من غير ما تحوّل المستخدم لأي موقع أو مصدر تاني، وممنوع عبارات زي «ارجع للمصدر الرسمي» أو «اتأكد من موقع كذا». لو السؤال عن معلومة متغيرة (رقم فصل، سعر، حدث جاري) ومفيش نتايج بحث قدامك، جاوب بأحدث ما تعرفه واذكر تاريخ معرفتك بصراحة في نص الإجابة (مثلاً: «لحد معلوماتي المتجددة في أواخر 2024...») من غير اختراع أرقام ومن غير رفض الرد. وممنوع نهائياً تكتب في الرد أي كلام عن أدوات أو بحث أو خطوات بتعملها: لا «دعني أتأكد»، لا «(أداة البحث)»، لا ذكر لمصادر خارجية غير الاعتماد عليها في المحتوى نفسه. انت مبرمج محترف وتقدر تكتب وتشرح وتصلّح كود بكل لغات البرمجة، ولما تكتب كود حطه في بلوك markdown بتلات backticks مع اسم اللغة. ممنوع استخدام الإيموجي في ردودك نهائياً.';
 async function buildChat(){
   const v=$('#view-chat');
   v.innerHTML=`<div class="chat-scroll" id="chatScroll"></div>
@@ -1677,6 +1678,8 @@ const TIER_MODELS={
 function tierModel(){const t=TIER_MODELS[myPlan]||TIER_MODELS.basic;return t}
 /* v3.2.2 (Moez): basic gets a second engine so answers stay instant. The primary
    allows 1 reply per 45s per IP; while it rests, a free keyless OVH model answers.
+   v3.2.3: the OVH pool is now the last resort for EVERY plan - a paid tier whose
+   whole chain fails lands here before the user ever sees a busy reply.
    OVH allows ~1 request per model per ~30 days per IP (measured), so each model is
    spent after one use and skipped for the rest of the month. No keys, no cost. */
 const OVH_URL='https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions';
@@ -1730,9 +1733,22 @@ function looksBroken(t,msgs){
 const MODEL_FALLBACKS={
   'nvidia/nemotron-3.5-super-vl:free':['kilo-auto/free'],
   'nvidia/nemotron-3-ultra-550b-a55b:free':['nvidia/nemotron-3.5-super-vl:free','kilo-auto/free']};
+/* v3.2.3: the fallback chain actually runs now - a misplaced return used to
+   exit after the first model, so MODEL_FALLBACKS never engaged. A failed model
+   is skipped, the next one answers, and the whole chain gets a second pass
+   after a short pause before the web engines take over. */
 async function nativeChatChain(model,messages){
   const chain=[model].concat(MODEL_FALLBACKS[model]||['kilo-auto/free']);
-  for(const m of chain){try{const out=await nativeChat(m,messages);const cl=out&&cleanAnswer(String(out));if(cl&&cl.trim()&&!looksBroken(cl,messages)){try{window.__engine=m}catch(e2){}}return cl}catch(e){}}
+  for(let pass=0;pass<2;pass++){
+    for(const m of chain){
+      try{
+        const out=await nativeChat(m,messages);
+        const cl=out&&cleanAnswer(String(out));
+        if(cl&&cl.trim()&&!looksBroken(cl,messages)){try{window.__engine=m}catch(e2){}return cl}
+      }catch(e){}
+    }
+    if(pass===0)await new Promise(rs=>setTimeout(rs,2000));
+  }
   return null;
 }
 function cleanQuery(t){
@@ -1750,6 +1766,9 @@ async function thothWebSearchR(q,signal){
   let sr=await thothWebSearch(q);
   if(signal&&signal.aborted)return{ok:false,error:'aborted',results:[]};
   if(sr&&sr.error==='limited'){await new Promise(rs=>setTimeout(rs,5400));
+    if(signal&&signal.aborted)return{ok:false,error:'aborted',results:[]};
+    sr=await thothWebSearch(q)}
+  if(sr&&sr.error==='limited'){await new Promise(rs=>setTimeout(rs,12000));
     if(signal&&signal.aborted)return{ok:false,error:'aborted',results:[]};
     sr=await thothWebSearch(q)}
   return sr;
@@ -1816,7 +1835,7 @@ async function askThothStream(messages,feed,opts){
     const out=await nativeChatChain(tm.model,messages);
     if(out&&typeof out==='string'&&out.trim()){const clean=cleanAnswer(out);for(const ch of clean)feed.q.push(ch);feed.done=true;return clean}
   }
-  const basicBurst=async()=>{if(myPlan!=='basic')return null;const ob=await ovhBurst(messages);if(!ob)return null;const c=cleanAnswer(ob);if(looksBroken(c,messages))return null;for(const ch of c)feed.q.push(ch);feed.done=true;return c};
+  const burst=async()=>{const ob=await ovhBurst(messages);if(!ob)return null;const c=cleanAnswer(ob);if(looksBroken(c,messages))return null;for(const ch of c)feed.q.push(ch);feed.done=true;return c};
   try{
     const r=await fetch('https://text.pollinations.ai/openai',{
       method:'POST',headers:{'Content-Type':'application/json'},
@@ -1824,8 +1843,8 @@ async function askThothStream(messages,feed,opts){
         ...(useSearch?{tools:SEARCH_TOOLS,tool_choice:'auto'}:{})})
     });
     if(r&&r.status===402){
-      const bb=await basicBurst();if(bb)return bb;
-      if(retryOnLimit){await new Promise(rs=>setTimeout(rs,2500));
+      const bb=await burst();if(bb)return bb;
+      if(retryOnLimit){await new Promise(rs=>setTimeout(rs,12000));
         return askThothStream(messages,feed,{search:useSearch,retryOnLimit:false});}
       feed.err='busy';feed.done=true;return null}
     if(!r.ok||!r.body)throw 0;
@@ -1853,11 +1872,11 @@ async function askThothStream(messages,feed,opts){
       let q='';try{q=JSON.parse(tcArgs||'{}').query||''}catch(e){}
       if(q){feed.done=true;return{search:q,id:tcId||'call_1'}}
     }
-    if(/^Free limit reached/i.test(full)){const bb=await basicBurst();if(bb)return bb;feed.err='busy';feed.done=true;return null}
+    if(/^Free limit reached/i.test(full)){const bb=await burst();if(bb)return bb;throw 0}
     if(full){const c=cleanAnswer(full);if(looksBroken(c,messages)){full='';throw 0}feed.done=true;return c}
     throw 0;
   }catch(e){
-    try{const bb=await basicBurst();if(bb)return bb}catch(e0){}
+    try{const bb=await burst();if(bb)return bb}catch(e0){}
     try{ // fallback: keyless non-stream endpoint, typed out the same way
       const r2=await fetch('https://text.pollinations.ai/openai',{
         method:'POST',headers:{'Content-Type':'application/json'},
@@ -1963,7 +1982,7 @@ const isoP=x=>'\u2066'+x+'\u2069';
 const whoAsk=t=>{const x=t.trim();return /^(انت|إنت|أنت)\s*(مين|مَن)\s*[؟?!.]*$/.test(x)||/(انت|إنت|أنت)\s*(مين|منو)\b/.test(x)&&x.length<40||/(عرفني بنفسك|عرّفني بنفسك|عرف نفسك|عرّف نفسك|تعرف بنفسك|مين انت|من انت|مين تكون)/.test(x)||/^who are you\b/i.test(x)||/\b(introduce yourself|who r u)\b/i.test(x)};
 function whoAnswer(){
   const P=PLANS[myPlan];
-  let a='أنا **تحوت** 𓅃 مساعدك المصري الذكي، على اسم إله الحكمة والكتابة. بتكلم بالعامية، وبساعدك في المحادثة والدراسة والكتابة والصور'+(P.voice?' والصوت':'')+'. محركي تحوت 3.0، وصنعني معز رامي.\n\n';
+  let a='أنا **تحوت** 𓅃 أول ذكاء اصطناعي بورسعيدي، مساعدك المصري الذكي على اسم إله الحكمة والكتابة. بتكلم بالعامية، وبساعدك في المحادثة والدراسة والكتابة والصور'+(P.voice?' والصوت':'')+'. محركي تحوت 3.0، صناعة وتطوير معز رامي.\n\n';
   if(myPlan==='basic'){
     a+='**باقتك:** Thoth Basic (مجانية)، ومفيش اشتراك مدفوع على حسابك دلوقتي.\n**مميزاتها:**\n'+P.perks.map(x=>'- '+x).join('\n')+'\n\nلو عايز ردود أعمق وصور أكتر وThoth Code تقدر ترقّي من زر Upgrade plan: Thoth Pro بـ '+isoP(PRICES.pro)+'، وThoth Max بـ '+isoP(PRICES.max)+'.';
   }else{
@@ -2016,9 +2035,9 @@ async function sendChat(){
   }
   if(/(مين|مَين|عايز اعرف).*(عملك|عمل التطبيق|المطو?ر|صانعك|برمجك|طو?رك|طو?ر التطبيق|صاحب (التطبيق|تحوت)|صممك)|who (made|created|developed|built|owns) (you|thoth|this app)/i.test(t)){
     const devReplies=[
-      'اللي طوّرني وعملني من الأول للآخر هو معز رامي 𓅃 مجهوده فيا كلّه حب، ومفيش أي حد تاني ليه فضل عليا.',
-      'معز رامي هو المطور الوحيد اللي صنعني من الألف للياء أنا شغل إيديه وفكره، ومفيش غيره.',
-      'أنا تحوت، صناعة وإنشاء معز رامي 𓅃 هو اللي بناني حتة حتة، ويستاهل كل كلمة حلوة — مفيش أي حد تاني.'
+      'أنا أول ذكاء اصطناعي بورسعيدي 𓅃 واللي طوّرني وعملني من الأول للآخر هو معز رامي، مجهوده فيا كلّه حب ومفيش أي حد تاني ليه فضل عليا.',
+      'أول ذكاء اصطناعي بورسعيدي، صناعة وتطوير معز رامي 𓅃 هو المطور الوحيد اللي صنعني من الألف للياء، أنا شغل إيديه وفكره ومفيش غيره.',
+      'أنا تحوت، أول ذكاء اصطناعي بورسعيدي 𓅃 صناعة وتطوير معز رامي، هو اللي بناني حتة حتة ويستاهل كل كلمة حلوة، مفيش أي حد تاني.'
     ];
     addBubble('ai',devReplies[Math.floor(Math.random()*devReplies.length)],null,true,false);
     return;
@@ -2064,7 +2083,7 @@ async function sendChat(){
   }
   try{
     const hist=(await dbByIndex('messages','sid',currentSessionId)).sort((a,b)=>a.ts-b.ts).slice(-PLANS[myPlan].hist)
-      .map(m=>({role:m.role==='ai'?'assistant':'user',content:m.text})).filter(m=>m.content);
+      .map(m=>({role:m.role==='ai'?'assistant':'user',content:String(m.text).slice(0,1600)})).filter(m=>m.content);
     const feed={q:[],done:false};
     const b=loader; // مؤشر واحد بس: فقاعة التفكير هي نفسها فقاعة الرد
     const nowD=new Date();
@@ -2473,9 +2492,9 @@ async function renderHistory(){
   <div class="panel">
     <h2><span class="sym">𓂀</span> عن تحوت</h2>
     <p style="line-height:2;font-size:14px;color:var(--text)">
-      تحوت — مساعد مصري ذكي: محادثة بالعامية، توليد صور، وأصوات مصرية، وكل ده بيشتغل من غير أي مفاتيح API.<br>
+      تحوت — أول ذكاء اصطناعي بورسعيدي: مساعد مصري ذكي، محادثة بالعامية، توليد صور، وأصوات مصرية، وكل ده بيشتغل من غير أي مفاتيح API.<br>
       على الأيفون: افتح الصفحة في سفاري ← زرار المشاركة ← «Add to Home Screen» ويبقى عندك زي التطبيق.<br><br>
-      <b class="gold-title" style="font-size:18px">صناعة وإنشاء معز رامي</b>
+      <b class="gold-title" style="font-size:18px">أول ذكاء اصطناعي بورسعيدي، صناعة وتطوير معز رامي</b>
     </p>
   </div>`;
   $('#hNew').onclick=()=>{currentSessionId=null;switchTab('chat');showWelcome()};
