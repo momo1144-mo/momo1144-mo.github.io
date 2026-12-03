@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Thoth v3.3.0 STAGED (image generation back for Pro/Max only; NOT published)
+<!-- Thoth v3.3.2 STAGED (real PNG downloads + image-edit follow-ups; NO watermark per Moez 19:33; NOT published)
      Thoth v3.2.3 (search robustness + Port Said identity)
      Thoth v2.7 (versionCode 270; plans, voice, identity)
      previous: v2.5 (versionCode 250) - UI fix, plans, Code promo, feedback -->
@@ -2123,6 +2123,23 @@ async function genImageSpace(space,api,data,tmo){
   return{blob:blob,url:fu};
 }
 const r8=n=>Math.max(256,Math.round(n/8)*8);
+/* v3.3.1 (Moez 19:33): NO watermark on generated images - Moez removed it entirely.
+   watermarkThoth still re-encodes every generated image to a real PNG so downloads
+   are always clean PNG files. */
+async function watermarkThoth(blob){
+  try{
+    let src=null;
+    if(window.createImageBitmap){try{src=await createImageBitmap(blob)}catch(e){}}
+    if(!src)src=await new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=rej;im.src=URL.createObjectURL(blob)});
+    const W=src.naturalWidth||src.width,H=src.naturalHeight||src.height;
+    const cv=document.createElement('canvas');cv.width=W;cv.height=H;
+    const cx=cv.getContext('2d');
+    cx.drawImage(src,0,0,W,H);
+    const out=await new Promise(r=>cv.toBlob(r,'image/png'));
+    if(!out)return{blob:blob,dataUrl:null};
+    return{blob:out,dataUrl:cv.toDataURL('image/png')};
+  }catch(e){return{blob:blob,dataUrl:null}}
+}
 /* v3.3.0: accuracy-first chain. FLUX.1-dev (28 steps, follows the prompt much
    more faithfully) -> FLUX merged (Max/Ultra) -> FLUX.1-schnell -> Pollinations. */
 async function generateImage(prompt,w,h){
@@ -2133,14 +2150,23 @@ async function generateImage(prompt,w,h){
   /* accuracy first: no watermarked low-quality fallback. Two rounds over the FLUX chain, then a clear retry message. */
   for(let round=0;round<2;round++){
     for(const t of tries){
-      try{const g=await genImageSpace(t[0],t[1],t[2],t[3]);return{blob:g.blob,src:t[0],url:g.url}}catch(e){}
+      try{const g=await genImageSpace(t[0],t[1],t[2],t[3]);const wm=await watermarkThoth(g.blob);return{blob:wm.blob,dataUrl:wm.dataUrl,src:t[0],url:g.url}}catch(e){}
     }
     if(round===0)await new Promise(r=>setTimeout(r,4000));
   }
   return{err:'busy'};
 }
-function imgExt(blob){return (blob.type||'').includes('webp')?'webp':'jpg'}
+function imgExt(blob){const t=blob.type||'';return t.includes('webp')?'webp':t.includes('png')?'png':'jpg'}
 const isImageReq=t=>/(ارسم|اعملي? صور|صور(ة|ه)? ل|رسمة|draw|generate (an? )?image|create (an? )?image|make (an? )?(image|picture))/i.test(t);
+let lastImgPrompt=null;
+/* v3.3.1 (Moez 19:24): a follow-up that refers to the last generated image and asks to
+   change it ("عايز التفاحه دي طايره فالهواء") is an image EDIT, not a chat question. */
+const imgEditReq=t=>{
+  if(!lastImgPrompt)return false;
+  const x=t.trim();
+  if(x.length>140)return false;
+  return /(الصورة|الصوره|رسمت|خلي|طاير|طير|حلق|طيّر|غير|غيّر|بدل|بدّل|زود|زوّد|شيل|حط|كبر|كبّر|صغر|صغّر|لون|لوّن|ضيف|اضف|أضف|وريني|فوق|تحت|جنب|خلفي|make it|change|edit|add|remove|fly)/i.test(x);
+};
 
 const isoP=x=>'\u2066'+x+'\u2069';
 const whoAsk=t=>{const x=t.trim();return /^(انت|إنت|أنت)\s*(مين|مَن)\s*[؟?!.]*$/.test(x)||/(انت|إنت|أنت)\s*(مين|منو)\b/.test(x)&&x.length<40||/(عرفني بنفسك|عرّفني بنفسك|عرف نفسك|عرّف نفسك|تعرف بنفسك|مين انت|من انت|مين تكون)/.test(x)||/^who are you\b/i.test(x)||/\b(introduce yourself|who r u)\b/i.test(x)};
@@ -2231,8 +2257,9 @@ async function sendChat(){
     return;
   }
   const loader=showLoader(scroll);
-  if(wantImg||isImageReq(t)){
-    const prompt=t.replace(/^(ارسم|اعمل صورة|اعملي صورة|صورة|صوره|رسمة|draw|generate (an )?image of|create (an )?image of|make (an )?(image|picture) of)[:\s]*/i,'')||t;
+  if(wantImg||isImageReq(t)||imgEditReq(t)){
+    let prompt=t.replace(/^(ارسم|اعمل صورة|اعملي صورة|صورة|صوره|رسمة|draw|generate (an )?image of|create (an )?image of|make (an )?(image|picture) of)[:\s]*/i,'')||t;
+    if(!wantImg&&!isImageReq(t)&&imgEditReq(t))prompt=lastImgPrompt+' . '+prompt;
     if(myPlan==='basic'){loader.remove();imgLockedBubble();return}
     if(!imgTake()){loader.remove();addBubble('ai',imgLimitMsg());return}
     loader.querySelector('.lt').textContent='تحوت بيفكر في الوصف';
@@ -2242,9 +2269,10 @@ async function sendChat(){
     const got=await generateImage(full,PLANS[myPlan].imgPx,PLANS[myPlan].imgPx);
     loader.remove();
     if(got.err){addBubble('ai','الرسم مشغول دلوقتي ومش هرجعلك صورة أقل دقة. جرب تاني بعد دقيقة.');return}
+    lastImgPrompt=full;
     const obj=URL.createObjectURL(got.blob);
     addBubble('ai','اتفضل يا باشا 𓇳',{type:'image',url:obj});
-    dbPut('media',{id:uid(),owner:me.user,type:'image',prompt,url:got.url||obj,ts:Date.now()});
+    dbPut('media',{id:uid(),owner:me.user,type:'image',prompt,url:got.dataUrl||got.url||obj,ts:Date.now()});
     return;
   }
   try{
@@ -2254,7 +2282,7 @@ async function sendChat(){
     const b=loader; // مؤشر واحد بس: فقاعة التفكير هي نفسها فقاعة الرد
     const nowD=new Date();
     const dateLine=' تاريخ النهاردة عند المستخدم: '+nowD.toLocaleDateString('en-CA')+' ('+['الأحد','الاتنين','الثلاثا','الأربع','الخميس','الجمعة','السبت'][nowD.getDay()]+'). أي تاريخ قبل النهاردة فهو ماضي وحدث بالفعل، وأي تاريخ بعده مستقبلي، ومتقولش إن حاجة حصلت في 2026 إنها في المستقبل لو تاريخها قبل النهاردة.';
-    const sysTxt=SYS+SEARCH_SYS+depthNote()+dateLine+(remoteTips?' ملاحظات تحسين من فريق تحوت، اتبعها: '+remoteTips:'');
+    const sysTxt=SYS+SEARCH_SYS+depthNote()+dateLine+(PLANS[myPlan].img>0?' عندك توليد صور حقيقي جوه الشات: طلبات الصور وتعديلها بتتنفذ لوحدها من غير ما تكتب حاجة، وممنوع تماماً تقول إنك مش بتقدر ترسم أو تولّد صور أو إنك نص بس.':'')+(remoteTips?' ملاحظات تحسين من فريق تحوت، اتبعها: '+remoteTips:'');
     let ans=null,srcList=[];
     // v3.2.1 (Moez): the search starts for EVERY question; a quick check runs in parallel
     // to decide if the question really needs it. Yes: wait for the search and ground the
@@ -2637,11 +2665,12 @@ function buildImageStudio(){
     const got=await generateImage(full,W2,H2);
     loader.remove();
     if(got.err){res.innerHTML=`<div class="empty">الرسم مشغول دلوقتي ومش هرجعلك صورة أقل دقة. جرب تاني بعد دقيقة.</div>`;return}
+    lastImgPrompt=full;
     const obj=URL.createObjectURL(got.blob);
     res.innerHTML=`<div class="frame-gold" style="max-width:100%"><img src="${obj}" alt="${esc(p)}"></div>
       <button class="btn-gold" style="max-width:280px" id="iDl">↓ تحميل الصورة</button>`;
     $('#iDl').onclick=()=>{const a=document.createElement('a');a.href=obj;a.download='thoth-image.'+imgExt(got.blob);a.click()};
-    dbPut('media',{id:uid(),owner:me.user,type:'image',prompt:p,url:got.url||obj,ts:Date.now()});
+    dbPut('media',{id:uid(),owner:me.user,type:'image',prompt:p,url:got.dataUrl||got.url||obj,ts:Date.now()});
   };
 }
 async function downloadURL(url,name){
