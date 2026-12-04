@@ -63,7 +63,7 @@ footer b{color:var(--white)}
     <h1>تحوت</h1>
     <div class="en">THOTH</div>
     <p class="sub">مساعدك الذكي المصري. نزّله على موبايلك أو كمبيوترك، واستخدم نفس الحساب في كل مكان.</p>
-    <span class="ver" id="ver">النسخة 3.3.3</span>
+    <span class="ver" id="ver">النسخة 3.4</span>
   </div>
 
   <div class="grid">
@@ -76,10 +76,17 @@ footer b{color:var(--white)}
     </div>
     <div class="card">
       <h2>ويندوز</h2>
-      <div class="meta" id="exeMeta">برنامج تثبيت، حوالي 76 ميجا. ويندوز 10 أو 11 (64 بت).</div>
-      <ul><li>شغّل الملف واتبع المعالج.</li><li>بيعمل اختصار على سطح المكتب وفي قايمة ابدأ، وفيه إلغاء تثبيت من إعدادات ويندوز.</li></ul>
-      <a class="btn" id="exe" href="https://github.com/momo1144-mo/thoth/releases/download/v3.3.3/Thoth-Setup-3.3.3.exe">نزّل نسخة ويندوز</a>
-        <div class="dcount" id="dc-thoth-exe"></div>
+      <div class="meta">اختار النسخة المناسبة لويندوز عندك (النسخة 3.4).</div>
+      <ul><li>شغّل الملف واتبع المعالج.</li><li>بيعمل اختصار على سطح المكتب وفي قايمة ابدأ، وفيه إلغاء تثبيت من إعدادات ويندوز.</li><li>محادثاتك محفوظة زي ما هي لما تحدّث.</li></ul>
+      <div class="meta" id="exeMeta">برنامج تثبيت، حوالي 84 ميجا. ويندوز 10 أو 11 (64 بت).</div>
+      <a class="btn" id="exe" href="https://github.com/momo1144-mo/thoth/releases/download/v3.4/Thoth-Setup-3.4.exe">نزّل ويندوز 10 و11 (64 بت)</a>
+      <div class="dcount" id="dc-thoth-exe"></div>
+      <div class="meta" id="exe32Meta">برنامج تثبيت، حوالي 79 ميجا. ويندوز 10 أو 11 (32 بت).</div>
+      <a class="btn" id="exe32" href="https://github.com/momo1144-mo/thoth/releases/download/v3.4/Thoth-Win10-32bit-Setup-3.4.exe">نزّل ويندوز 10 و11 (32 بت)</a>
+      <div class="meta" id="exe764Meta">برنامج تثبيت، حوالي 72 ميجا. ويندوز 7 (64 بت).</div>
+      <a class="btn" id="exe764" href="https://github.com/momo1144-mo/thoth/releases/download/v3.4/Thoth-Win7-64bit-Setup-3.4.exe">نزّل ويندوز 7 (64 بت)</a>
+      <div class="meta" id="exe732Meta">برنامج تثبيت، حوالي 69 ميجا. ويندوز 7 (32 بت).</div>
+      <a class="btn" id="exe732" href="https://github.com/momo1144-mo/thoth/releases/download/v3.4/Thoth-Win7-32bit-Setup-3.4.exe">نزّل ويندوز 7 (32 بت)</a>
     </div>
   </div>
   <div class="tcs" id="tcCard">
@@ -175,11 +182,17 @@ footer b{color:var(--white)}
   fetch('https://api.github.com/repos/momo1144-mo/thoth/releases/latest',{headers:{Accept:'application/vnd.github+json'}})
   .then(function(r){return r.ok?r.json():null}).then(function(j){
     if(!j||!j.assets)return;
-    var apk=j.assets.find(function(a){return /\.apk$/i.test(a.name)}),exe=j.assets.find(function(a){return /\.exe$/i.test(a.name)});
+    var apk=j.assets.find(function(a){return /\.apk$/i.test(a.name)});
+    function pick(re){return j.assets.find(function(a){return re.test(a.name)})}
+    var exe=pick(/^Thoth-Setup-[^\/]*\.exe$/i),exe32=pick(/^Thoth-Win10-32bit-Setup-[^\/]*\.exe$/i),exe764=pick(/^Thoth-Win7-64bit-Setup-[^\/]*\.exe$/i),exe732=pick(/^Thoth-Win7-32bit-Setup-[^\/]*\.exe$/i);
     var v=(j.tag_name||'').replace(/^v/,'');
     if(v)document.getElementById('ver').textContent='النسخة '+v;
     if(apk){document.getElementById('apk').href=apk.browser_download_url;document.getElementById('apkMeta').textContent='ملف APK، حوالي '+mb(apk.size)+' ميجا. أندرويد 8 أو أحدث.'}
-    if(exe){document.getElementById('exe').href=exe.browser_download_url;document.getElementById('exeMeta').textContent='برنامج تثبيت، حوالي '+mb(exe.size)+' ميجا. ويندوز 10 أو 11 (64 بت).'}
+    function setExe(id,meta,a,label){if(!a)return;var el=document.getElementById(id);if(el)el.href=a.browser_download_url;var m=document.getElementById(meta);if(m)m.textContent='برنامج تثبيت، حوالي '+mb(a.size)+' ميجا. '+label}
+    setExe('exe','exeMeta',exe,'ويندوز 10 أو 11 (64 بت).');
+    setExe('exe32','exe32Meta',exe32,'ويندوز 10 أو 11 (32 بت).');
+    setExe('exe764','exe764Meta',exe764,'ويندوز 7 (64 بت).');
+    setExe('exe732','exe732Meta',exe732,'ويندوز 7 (32 بت).');
     if(j.body){var lines=j.body.split('\n').map(function(s){return s.trim()}).filter(function(s){return s.indexOf('- ')===0&&s.indexOf('http')<0&&s.indexOf('Thoth-')<0});
       if(lines.length){var ul=document.getElementById('log');ul.innerHTML='';lines.forEach(function(s){var li=document.createElement('li');li.textContent=s.slice(2);ul.appendChild(li)})}}
   }).catch(function(){});
