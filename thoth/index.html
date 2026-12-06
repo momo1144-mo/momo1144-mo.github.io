@@ -266,7 +266,17 @@ footer b{color:var(--white);font-weight:700;text-shadow:0 0 12px rgba(201,163,90
 .bubble .acts{display:flex;gap:6px;margin-top:9px}
 .bubble .acts button{background:var(--glass);border:1px solid var(--line);border-radius:9px;color:var(--white);font-size:12px;padding:4px 10px;transition:all .2s}
 .bubble .acts button:active{border-color:var(--red)}
-.bubble img.gen{width:100%;border-radius:10px;display:block}
+/* v3.4.1 (Moez, 6 Dec 15:25): the image result used to swallow the whole screen.
+   It is now a capped card in the conversation; tap it to open the full image. */
+.bubble.imgbubble{padding:10px 11px 9px}
+.bubble.ai.imgbubble{max-width:min(330px,84%)}
+.bubble.imgbubble .frame-gold{display:inline-block;max-width:100%;padding:5px;border-radius:14px}
+.bubble img.gen{width:auto;max-width:100%;max-height:min(280px,38vh);object-fit:contain;display:block;border-radius:9px;cursor:zoom-in}
+.imgcap{font-size:11.5px;line-height:1.65;color:var(--muted);margin-top:7px}
+#imgZoom{position:fixed;inset:0;z-index:9999;background:rgba(6,4,2,.94);display:none;align-items:center;justify-content:center;padding:18px}
+#imgZoom.on{display:flex}
+#imgZoom img{max-width:94vw;max-height:88vh;object-fit:contain;border-radius:12px;box-shadow:0 18px 60px rgba(0,0,0,.7);cursor:zoom-out}
+#imgZoom .x{position:absolute;top:12px;inset-inline-end:14px;width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:rgba(24,18,10,.9);color:var(--white);font-size:19px;line-height:1}
 .frame-gold{
   padding:7px;border-radius:18px;
   background:linear-gradient(150deg,#fff 0%,#cfc9bd 25%,var(--red) 50%,#3a3a40 75%,#fff 100%);
@@ -1316,8 +1326,11 @@ function addBubble(role,text,media,save=true,animate=false){
   const b=document.createElement('div');
   b.className='bubble '+(role==='user'?'user':'ai');
   if(media&&media.type==='image'){
+    b.classList.add('imgbubble');
     b.innerHTML=`<div class="frame-gold"><img class="gen" src="${esc(media.url)}" alt="صورة من تحوت"></div>`;
+    const zi=b.querySelector('img.gen');if(zi)zi.onclick=()=>openZoom(media.url);
     if(text)b.insertAdjacentHTML('afterbegin',`<div style="margin-bottom:8px">${esc(text)}</div>`);
+    if(media.note)b.insertAdjacentHTML('beforeend',`<div class="imgcap">${esc(media.note)}</div>`);
     const acts=document.createElement('div');acts.className='acts';
     acts.innerHTML=`<button data-a="dl">↓ تحميل الصورة</button>`;
     acts.querySelector('[data-a=dl]').onclick=()=>downloadURL(media.url,'thoth-image.png');
@@ -2125,12 +2138,18 @@ async function deleteChatDeep(sid){
    for "تمثال"). Thoth first translates/expands the description into a vivid
    English prompt; if the text quota is busy, falls back to the raw prompt +
    English quality cues. */
-async function enhanceImagePrompt(p){
+async function enhanceImagePrompt(p,noText){
   try{
+    /* noText (v3.4.1): mark only. Asking for a logo "with elegant typography" made
+       FLUX invent a wordmark ("WALMAL COMPANY"), so when Thoth writes the name
+       itself the model is told to describe the symbol alone. */
+    const sys=noText
+      ? 'You write prompts for an image generator (FLUX) that draws a LOGO MARK only. Translate the user\'s description (Arabic or English) into ONE short English phrase describing the symbol itself: subject, shapes, colours, style. Never mention text, letters, typography, wordmarks, names or slogans, and never ask for writing of any kind. Keep the subject exactly as the user stated. Max 35 words. Reply with the English phrase ONLY: no commentary, no quotes, no line breaks.'
+      : 'You write prompts for an image generator (FLUX). Translate the user\'s image description (Arabic or English) into ONE precise English prompt. ACCURACY RULES: keep every subject, object, number, color, position, action and style the user stated, exactly as stated; never replace, drop or add main objects; counts must be exact (e.g. "exactly three apples"); keep left/right and relationships; describe the scene in plain concrete sentences (subject, setting, lighting, camera or art style). If the user gave no style, choose a natural photorealistic style with sharp detail. If the user asks for text inside the image, quote that text exactly. Only if the subject is itself ancient Egyptian or pharaonic, add authentic Egyptian detail. Max 90 words. Reply with the English prompt ONLY: no commentary, no quotes, no line breaks.';
     const r=await fetch('https://text.pollinations.ai/openai',{
       method:'POST',headers:{'Content-Type':'application/json'},
       body:JSON.stringify({model:'openai-fast',messages:[
-        {role:'system',content:'You write prompts for an image generator (FLUX). Translate the user\'s image description (Arabic or English) into ONE precise English prompt. ACCURACY RULES: keep every subject, object, number, color, position, action and style the user stated, exactly as stated; never replace, drop or add main objects; counts must be exact (e.g. "exactly three apples"); keep left/right and relationships; describe the scene in plain concrete sentences (subject, setting, lighting, camera or art style). If the user gave no style, choose a natural photorealistic style with sharp detail. If the user asks for text inside the image, quote that text exactly. Only if the subject is itself ancient Egyptian or pharaonic, add authentic Egyptian detail. Max 90 words. Reply with the English prompt ONLY: no commentary, no quotes, no line breaks.'},
+        {role:'system',content:sys},
         {role:'user',content:p}]})
     });
     if(!r.ok)return null;
@@ -2192,6 +2211,94 @@ async function watermarkThoth(blob){
     return{blob:out,dataUrl:cv.toDataURL('image/png')};
   }catch(e){return{blob:blob,dataUrl:null}}
 }
+/* ---------- v3.4.1: Arabic text on generated images ----------
+   Moez, 6 Dec 15:25: "لوجو شركة عقارات باسم كمال الحديدي" came back carrying a
+   different name. The prompt kept his words (checked live); the fault is the
+   image model — FLUX cannot write Arabic, it invents glyphs that only look like
+   Arabic. So Thoth stops letting it try: when the request asks for a logo /
+   poster / sign with an Arabic name, the model draws the mark with no text, and
+   the exact name the user typed is written on the picture here with the app's
+   own Arabic font. The name is never guessed or replaced. */
+const AR_NAME_PATS=[
+  /(?:باسم|بإسم|بأسم|باسم\s+شركة|بإسم\s+شركة|باسم\s+مطعم|باسم\s+محل)\s+(.+)$/,
+  /(?:مكتوب\s+(?:عليه|عليها|فيه|فيها|فوقه|تحته)|مكتوب)\s+(.+)$/,
+  /(?:بعنوان)\s+(.+)$/,
+  /(?:الاسم|اسم\s+الشركة|اسم\s+المحل|اسم\s+المطعم|اسمها|اسمه)\s*[:：]?\s*(.+)$/
+];
+function arTextAsk(t){
+  if(!/[\u0600-\u06FF]/.test(t))return null;
+  if(!/(مكتوب|باسم|بإسم|بأسم|بعنوان|الاسم|اسم\s+الشركة|اسم\s+المحل|اسم\s+المطعم|اسمها|اسمه|بالخط|حروف|كلم(ة|ه)\s+مكتوب|\btext\b|\bwordmark\b)/i.test(t))return null;
+  for(const p of AR_NAME_PATS){
+    const m=t.match(p);
+    if(m){
+      let n=m[1].replace(/["«»'’".,!؟?؛;:،]+$/,'').replace(/^(اللي\s+هو|هو)\s+/,'')
+        .replace(/\s+(على|في|فوق|تحت)\s+(الصورة|الصوره|اللوجو|الشعار|اللوحة|اللوحه)$/,'').trim();
+      /* "مكتوب عليه" / "اسمي" are not names — never write a pronoun on a logo */
+      if(/^(عليه|عليها|فيه|فيها|فوقه|تحته|اسمي|اسمى|اسمه|اسمها|الاسم|كذا|ده|دي|دا|حاجة|حاجه)$/.test(n))return{name:'',rest:t};
+      if(n.length>=2&&n.length<=40)return{name:n,rest:t.slice(0,m.index).replace(/[\s،,:.\-]+$/,'').trim()};
+    }
+  }
+  return{name:'',rest:t};
+}
+async function nameOnImage(blob,name){
+  try{
+    let src=null;
+    if(window.createImageBitmap){try{src=await createImageBitmap(blob)}catch(e){}}
+    if(!src)src=await new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=rej;im.src=URL.createObjectURL(blob)});
+    const W=src.naturalWidth||src.width,H=src.naturalHeight||src.height;
+    const cv=document.createElement('canvas');cv.width=W;cv.height=H;
+    const cx=cv.getContext('2d');
+    cx.drawImage(src,0,0,W,H);
+    const fam='"Changa","Almarai","Cairo",system-ui,sans-serif';
+    try{await document.fonts.load('700 100px "Changa"')}catch(e){}
+    cx.direction='rtl';cx.textAlign='center';cx.textBaseline='alphabetic';
+    let size=Math.round(H*0.14);
+    for(;size>12;size-=2){cx.font='700 '+size+'px '+fam;if(cx.measureText(name).width<=W*0.76)break}
+    cx.font='700 '+size+'px '+fam;
+    const y0=Math.round(H*0.70),bh=Math.round(H*0.26);
+    const sm=document.createElement('canvas');sm.width=24;sm.height=12;
+    sm.getContext('2d').drawImage(cv,0,y0,W,bh,0,0,24,12);
+    const d=sm.getContext('2d').getImageData(0,0,24,12).data;
+    let lum=0;for(let i=0;i<d.length;i+=4)lum+=0.299*d[i]+0.587*d[i+1]+0.114*d[i+2];
+    lum=lum/(d.length/4)/255;
+    const onLight=lum>0.58;
+    cx.shadowColor=onLight?'rgba(255,255,255,.6)':'rgba(0,0,0,.55)';
+    cx.shadowBlur=Math.max(4,Math.round(size*0.14));
+    cx.fillStyle=onLight?'#15130f':'#f8f4ea';
+    cx.fillText(name,W/2,Math.round(H*0.90));
+    cx.shadowBlur=0;
+    const out=await new Promise(r=>cv.toBlob(r,'image/png'));
+    if(!out)return null;
+    return{blob:out,dataUrl:cv.toDataURL('image/png')};
+  }catch(e){return null}
+}
+/* one path for the chat and for the Images tab */
+async function imageFlow(rawPrompt,w,h,stage){
+  const ask=arTextAsk(rawPrompt);
+  let dp=ask?ask.rest:rawPrompt;
+  if(ask&&!dp)dp='لوجو';
+  if(stage)stage('تحوت بيفكر في الوصف');
+  let full;
+  if(ask){
+    const d=(await enhanceImagePrompt(dp,true))||dp;
+    full='logo mark: '+d.replace(/[\s.،,]+$/,'')+', centered on a plain background, icon only, no lettering at all, no text of any kind, empty space below the mark';
+  }else{
+    full=await enhanceImagePrompt(dp);
+    if(!full)full=dp+', highly detailed, cinematic lighting';
+  }
+  if(stage)stage('تحوت بيرسم بدقة عالية');
+  const got=await generateImage(full,w,h);
+  if(got.err)return{err:got.err};
+  let blob=got.blob,dataUrl=got.dataUrl,note='';
+  if(ask&&ask.name){
+    const nm=await nameOnImage(got.blob,ask.name);
+    if(nm){blob=nm.blob;dataUrl=nm.dataUrl;note='الاسم مكتوب بالخط العربي من التطبيق، لأن موديل الرسم مش بيكتب عربي صح.'}
+    else note='موديل الرسم مش بيكتب عربي صح، فالاسم مش على الصورة — اكتبه على اللوجو بعد ما تنزّله.';
+  }else if(ask){
+    note='موديل الرسم مش بيكتب عربي صح، فالصورة من غير أي كلام. لو عايز الاسم عليها اكتب: لوجو باسم (الاسم).';
+  }
+  return{blob:blob,dataUrl:dataUrl,url:got.url,full:full,note:note};
+}
 /* v3.3.0: accuracy-first chain. FLUX.1-dev (28 steps, follows the prompt much
    more faithfully) -> FLUX merged (Max/Ultra) -> FLUX.1-schnell -> Pollinations. */
 async function generateImage(prompt,w,h){
@@ -2209,7 +2316,7 @@ async function generateImage(prompt,w,h){
   return{err:'busy'};
 }
 function imgExt(blob){const t=blob.type||'';return t.includes('webp')?'webp':t.includes('png')?'png':'jpg'}
-const isImageReq=t=>/(ارسم|اعملي? صور|صور(ة|ه)? ل|رسمة|draw|generate (an? )?image|create (an? )?image|make (an? )?(image|picture))/i.test(t);
+const isImageReq=t=>/(ارسم|اعملي? صور|صور(ة|ه)? ل|رسمة|لوجو|شعار|draw|generate (an? )?image|create (an? )?image|make (an? )?(image|picture))/i.test(t);
 let lastImgPrompt=null;
 /* v3.3.1 (Moez 19:24): a follow-up that refers to the last generated image and asks to
    change it ("عايز التفاحه دي طايره فالهواء") is an image EDIT, not a chat question. */
@@ -2314,16 +2421,12 @@ async function sendChat(){
     if(!wantImg&&!isImageReq(t)&&imgEditReq(t))prompt=lastImgPrompt+' . '+prompt;
     if(myPlan==='basic'){loader.remove();imgLockedBubble();return}
     if(!imgTake()){loader.remove();addBubble('ai',imgLimitMsg());return}
-    loader.querySelector('.lt').textContent='تحوت بيفكر في الوصف';
-    let full=await enhanceImagePrompt(prompt);
-    if(!full)full=prompt+', highly detailed, cinematic lighting';
-    loader.querySelector('.lt').textContent='تحوت بيرسم بدقة عالية';
-    const got=await generateImage(full,PLANS[myPlan].imgPx,PLANS[myPlan].imgPx);
+    const got=await imageFlow(prompt,PLANS[myPlan].imgPx,PLANS[myPlan].imgPx,s=>{loader.querySelector('.lt').textContent=s});
     loader.remove();
     if(got.err){addBubble('ai','الرسم مشغول دلوقتي ومش هرجعلك صورة أقل دقة. جرب تاني بعد دقيقة.');return}
-    lastImgPrompt=full;
+    lastImgPrompt=got.full;
     const obj=URL.createObjectURL(got.blob);
-    addBubble('ai','اتفضل يا باشا 𓇳',{type:'image',url:obj});
+    addBubble('ai','اتفضل يا باشا 𓇳',{type:'image',url:obj,note:got.note});
     dbPut('media',{id:uid(),owner:me.user,type:'image',prompt,url:got.dataUrl||got.url||obj,ts:Date.now()});
     return;
   }
@@ -2715,21 +2818,32 @@ function buildImageStudio(){
     const [w,h]=$('#iSize').value.split('x');
     const res=$('#iResult');res.innerHTML='';
     if(!imgTake()){res.innerHTML='<div class="empty">'+imgLimitMsg()+'</div>';return}
-    const loader=showLoader(res);loader.querySelector('.lt').textContent='تحوت بيفكر في الوصف';
-    let full=await enhanceImagePrompt(p);
-    if(!full)full=p+', highly detailed, cinematic lighting';
-    loader.querySelector('.lt').textContent='تحوت بيرسم بدقة عالية';
+    const loader=showLoader(res);
     const sc=PLANS[myPlan].imgPx/1024,W2=Math.round(w*sc/8)*8,H2=Math.round(h*sc/8)*8;
-    const got=await generateImage(full,W2,H2);
+    const got=await imageFlow(p,W2,H2,s=>{loader.querySelector('.lt').textContent=s});
     loader.remove();
     if(got.err){res.innerHTML=`<div class="empty">الرسم مشغول دلوقتي ومش هرجعلك صورة أقل دقة. جرب تاني بعد دقيقة.</div>`;return}
-    lastImgPrompt=full;
+    lastImgPrompt=got.full;
     const obj=URL.createObjectURL(got.blob);
-    res.innerHTML=`<div class="frame-gold" style="max-width:100%"><img src="${obj}" alt="${esc(p)}"></div>
+    res.innerHTML=`<div class="frame-gold" style="max-width:min(360px,100%)"><img class="gen" style="width:auto;max-width:100%;max-height:min(340px,42vh);cursor:zoom-in" src="${obj}" alt="${esc(p)}"></div>
+      ${got.note?`<div class="imgcap">${esc(got.note)}</div>`:''}
       <button class="btn-gold" style="max-width:280px" id="iDl">↓ تحميل الصورة</button>`;
+    res.querySelector('img').onclick=()=>openZoom(obj);
     $('#iDl').onclick=()=>{const a=document.createElement('a');a.href=obj;a.download='thoth-image.'+imgExt(got.blob);a.click()};
     dbPut('media',{id:uid(),owner:me.user,type:'image',prompt:p,url:got.dataUrl||got.url||obj,ts:Date.now()});
   };
+}
+/* v3.4.1: tap an image to see it full size, tap again to close. */
+function openZoom(url){
+  let z=document.getElementById('imgZoom');
+  if(!z){
+    z=document.createElement('div');z.id='imgZoom';
+    z.innerHTML='<button class="x" type="button" aria-label="قفل">✕</button><img alt="صورة من تحوت">';
+    z.addEventListener('click',()=>z.classList.remove('on'));
+    document.body.appendChild(z);
+    document.addEventListener('keydown',e=>{if(e.key==='Escape')z.classList.remove('on')});
+  }
+  z.querySelector('img').src=url;z.classList.add('on');
 }
 async function downloadURL(url,name){
   try{
