@@ -17,7 +17,6 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradi
 .stripe{height:9px;width:100%;background:linear-gradient(90deg,#ce1126 0 33.33%,#f7f2e4 33.33% 66.66%,#000 66.66%);box-shadow:0 1px 0 rgba(240,208,137,.35),0 2px 8px rgba(0,0,0,.6)}
 .wrap{max-width:900px;margin:0 auto;padding:26px 18px 60px}
 .dcount{color:var(--muted);font-size:12px;margin-top:8px}
-.hash{color:#a9a6a0;font-size:11.5px;margin-top:6px;direction:ltr;text-align:left;font-family:ui-monospace,Consolas,monospace;word-break:break-all;line-height:1.6}
 .hero{text-align:center;padding:10px 0}
 .hero img{width:min(440px,88vw);height:auto;aspect-ratio:1;border-radius:40px;border:1px solid var(--line);box-shadow:0 18px 50px rgba(0,0,0,.65),0 0 0 1px rgba(240,208,137,.12)}
 h1{font-family:Changa,Amiri,sans-serif;font-size:46px;margin:14px 0 0;font-weight:700;color:var(--gold2);text-shadow:0 2px 12px rgba(0,0,0,.7)}
@@ -66,11 +65,6 @@ footer b{color:var(--white)}
     <p class="sub">مساعدك الذكي المصري. نزّله على موبايلك أو كمبيوترك، واستخدم نفس الحساب في كل مكان.</p>
     <span class="ver" id="ver">النسخة 3.4.4</span>
   </div>
-  <section>
-    <div class="meta" id="privacy" style="text-align:center;font-size:13.5px;line-height:1.9;margin:0 auto 6px;max-width:640px">
-      رسايلك بتتبعت لخدمات ذكاء اصطناعي مجانية على الإنترنت عشان ترد عليك، فمتكتبش فيها حاجة سرية زي باسورد أو رقم كارت.
-    </div>
-  </section>
 
   <div class="grid">
     <div class="card">
@@ -79,7 +73,6 @@ footer b{color:var(--white)}
       <ul><li>نزّل الملف وافتحه من الإشعارات أو من تطبيق الملفات.</li><li>هيسألك تسمح بالتثبيت من المتصفح، دي خطوة عادية لأي تطبيق من برّه المتجر.</li></ul>
       <a class="btn" id="apk" href="https://github.com/momo1144-mo/thoth/releases/download/v3.4.4/Thoth-3.4.4.apk">نزّل نسخة أندرويد</a>
         <div class="dcount" id="dc-thoth-apk"></div>
-      <div class="hash" id="hsh-apk">SHA-256: 094ff8141c105e499ead05c6f4a905bee11e084e75e452bdc9390199b5de789b</div>
     </div>
     <div class="card">
       <h2>ويندوز</h2>
@@ -88,16 +81,12 @@ footer b{color:var(--white)}
       <div class="meta" id="exeMeta">برنامج تثبيت، حوالي 109 ميجا. ويندوز 10 أو 11 (64 بت).</div>
       <a class="btn" id="exe" href="https://github.com/momo1144-mo/thoth/releases/download/v3.4.4/Thoth-Setup-3.4.4.exe">نزّل ويندوز 10 و11 (64 بت)</a>
       <div class="dcount" id="dc-thoth-exe"></div>
-      <div class="hash" id="hsh-exe">SHA-256: ea99c3d9113fd0a55d547fcc53a3a3b5315f0814e37cf1a6b0ff1697750af5d3</div>
       <div class="meta" id="exe32Meta">برنامج تثبيت، حوالي 101 ميجا. ويندوز 10 أو 11 (32 بت).</div>
       <a class="btn" id="exe32" href="https://github.com/momo1144-mo/thoth/releases/download/v3.4.4/Thoth-Win10-32bit-Setup-3.4.4.exe">نزّل ويندوز 10 و11 (32 بت)</a>
-      <div class="hash" id="hsh-exe32">SHA-256: 93454a2f477c0071a26ecc802631a3034a14aaf351a4e8c331f093988d249873</div>
       <div class="meta" id="exe764Meta">برنامج تثبيت، حوالي 77 ميجا. ويندوز 7 (64 بت).</div>
       <a class="btn" id="exe764" href="https://github.com/momo1144-mo/thoth/releases/download/v3.4.4/Thoth-Win7-64bit-Setup-3.4.4.exe">نزّل ويندوز 7 (64 بت)</a>
-      <div class="hash" id="hsh-exe764">SHA-256: 2a91e7dfe0025a404506a0883976c48edcf7061278eebcd8147d98140d3b5aa8</div>
       <div class="meta" id="exe732Meta">برنامج تثبيت، حوالي 74 ميجا. ويندوز 7 (32 بت).</div>
       <a class="btn" id="exe732" href="https://github.com/momo1144-mo/thoth/releases/download/v3.4.4/Thoth-Win7-32bit-Setup-3.4.4.exe">نزّل ويندوز 7 (32 بت)</a>
-      <div class="hash" id="hsh-exe732">SHA-256: 035573e6ace6e8f4087ae80cd1da35088c39148d4cab1e398fdf81053b888fac</div>
     </div>
   </div>
   <div class="tcs" id="tcCard">
@@ -204,8 +193,6 @@ footer b{color:var(--white)}
     setExe('exe32','exe32Meta',exe32,'ويندوز 10 أو 11 (32 بت).');
     setExe('exe764','exe764Meta',exe764,'ويندوز 7 (64 بت).');
     setExe('exe732','exe732Meta',exe732,'ويندوز 7 (32 بت).');
-    function setHash(id,a){if(!a||!a.digest)return;var el=document.getElementById('hsh-'+id);if(el)el.textContent='SHA-256: '+String(a.digest).replace(/^sha256:/,'')}
-    setHash('apk',apk);setHash('exe',exe);setHash('exe32',exe32);setHash('exe764',exe764);setHash('exe732',exe732);
     if(j.body){var lines=j.body.split('\n').map(function(s){return s.trim()}).filter(function(s){return s.indexOf('- ')===0&&s.indexOf('http')<0&&s.indexOf('Thoth-')<0});
       if(lines.length){var ul=document.getElementById('log');ul.innerHTML='';lines.forEach(function(s){var li=document.createElement('li');li.textContent=s.slice(2);ul.appendChild(li)})}}
   }).catch(function(){});
