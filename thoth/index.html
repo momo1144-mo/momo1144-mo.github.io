@@ -1296,7 +1296,7 @@ async function buildChat(){
       <textarea id="chatIn" rows="1" placeholder="اكتب لتحوت… (أو قول: ارسم بقرة فرعونية)"></textarea>
       <button class="send-btn" id="chatSend" aria-label="إرسال"><svg viewBox="0 0 24 24" width="21" height="21" style="transform:scaleX(-1)" fill="none"><path d="M3.4 20.4l17.4-7.5c.8-.35.8-1.45 0-1.8L3.4 3.6c-.66-.29-1.39.2-1.39.91L2 9.12c0 .5.37.93.87.99L17 12 2.87 13.88c-.5.07-.87.5-.87 1l.01 4.61c0 .72.73 1.2 1.39.91z" fill="#fff"/></svg></button>
     </div>`;
-  $('#chatSend').onclick=sendChat;
+  $('#chatSend').onclick=()=>sendChat(); /* v3.4.5: never hand sendChat the click/tap event */
   $('#imgBtn').classList.toggle('locked',myPlan==='basic');
   $('#imgBtn').onclick=()=>{
     if(myPlan==='basic'){imgLockedBubble();return}
@@ -2825,6 +2825,11 @@ async function resumePending(){
   }catch(e){return false}
 }
 async function sendChat(pendingText,isResume){
+  /* v3.4.5: tapping the send button handed this function the PointerEvent, and
+     String(event) put "[object PointerEvent]" in the chat instead of the typed
+     text. Only a string counts as a pending message; any other argument coming
+     from any DOM handler is ignored and the input box is read instead. */
+  if(typeof pendingText!=='string')pendingText='';
   window.__sentThisLoad=1;
   const inp=$('#chatIn'),t=String(pendingText||inp.value.trim()||'');
   if(!t)return;
